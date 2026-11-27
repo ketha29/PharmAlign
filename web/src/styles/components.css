@@ -96,10 +96,17 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   border-radius: var(--r-pill);
   font-weight: 500;
   white-space: nowrap;
   line-height: 1;
+}
+/* A chip in a narrow column shortens with an ellipsis; its title holds the full text. */
+.pill > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .pill-md {
   height: 26px;

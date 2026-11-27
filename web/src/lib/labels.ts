@@ -5,7 +5,7 @@ export const CHECK_STATUS_LABEL: Record<CheckStatus, string> = {
   pending: "Pending",
   running: "Running",
   pass: "Pass",
-  look: "Look",
+  look: "Needs a look",
   person_confirms: "Person confirms",
   confirmed: "Confirmed",
   held: "Held",

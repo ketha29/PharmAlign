@@ -7,6 +7,7 @@ import { api } from "../../api";
 import type { DossierDocument } from "../../api/types";
 import { Button, ErrorState, Icon, Pill, SkeletonLines, TextInput } from "../../components";
 import { useApi } from "../../hooks/useApi";
+import "./evidence.css";
 import { describeSource, parseAnchor } from "./shared";
 
 /** Marks each quote that appears on the page. A quote not found is listed by the caller. */
@@ -14,7 +15,7 @@ function Marked({ text, quotes }: { text: string; quotes: string[] }): ReactNode
   const usable = quotes.filter((q) => q.trim() && text.includes(q));
   if (!usable.length) return text;
   const pattern = new RegExp(`(${usable.map((q) => q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g");
-  return text.split(pattern).map((part, i) => (i % 2 === 1 ? <mark key={i}>{part}</mark> : part));
+  return text.split(pattern).map((part, i) => (i % 2 === 1 ? <mark key={i} className="hl">{part}</mark> : part));
 }
 
 export function HiddenText({ text }: { text: string }) {
@@ -46,30 +47,34 @@ export function DossierPageView({ documentId, page, docs, quotes = [], onNavigat
   const [pageInput, setPageInput] = useState(String(page));
   useEffect(() => setPageInput(String(page)), [page]);
   const last = doc?.pages ?? null;
+  const arabic = doc?.language === "ar";
   const go = () => {
     const n = Number(pageInput);
     if (Number.isInteger(n) && n >= 1 && (last === null || n <= last)) onNavigate?.(n);
     else setPageInput(String(page));
   };
+  const missing = data ? quotes.filter((q) => q.trim() && !data.text.includes(q)).length : 0;
 
   return (
-    <article className="cw-page" aria-label={`${doc?.filename ?? documentId}, page ${page}`}>
-      <div className="cw-page-head">
-        <div className="row">
-          <Icon name="file-text" size={14} />
-          <strong className="cw-clip">{doc?.filename ?? documentId}</strong>
-          {doc?.module ? <span className="muted">Module {doc.module}</span> : null}
+    <section className="ev-viewer" aria-label={`${doc?.filename ?? documentId}, page ${page}`}>
+      <div className="ev-viewer-head">
+        <span className="ev-viewer-name">
+          <Icon name="file-text" size={16} />
+          <span className="truncate" title={doc?.filename ?? documentId}>
+            {doc?.filename ?? documentId}
+          </span>
+          {arabic ? <span className="chip">Arabic</span> : null}
           {data?.suspect ? (
-            <Pill tone="held" icon="eye-off" size="sm">
+            <Pill tone="held" size="sm">
               Suspect page
             </Pill>
           ) : null}
-        </div>
+        </span>
         {onNavigate ? (
-          <div className="cw-page-pager">
+          <span className="ev-pager">
             <Button size="sm" variant="ghost" icon="chevron-left" aria-label="Previous page" disabled={page <= 1} onClick={() => onNavigate(page - 1)} />
-            <label className="visually-hidden" htmlFor={`pg-${documentId}`}>
-              Page number
+            <label className="nowrap" htmlFor={`pg-${documentId}`}>
+              Page
             </label>
             <TextInput
               id={`pg-${documentId}`}
@@ -81,29 +86,35 @@ export function DossierPageView({ documentId, page, docs, quotes = [], onNavigat
                 if (e.key === "Enter") go();
               }}
             />
-            <span className="small muted num">of {last ?? "?"}</span>
+            <span className="nowrap num">of {last ?? "?"}</span>
             <Button size="sm" variant="ghost" icon="chevron-right" aria-label="Next page" disabled={last !== null && page >= last} onClick={() => onNavigate(page + 1)} />
-          </div>
+          </span>
         ) : (
-          <span className="small muted num">
+          <span className="sub nowrap num">
             Page {page}
             {last ? ` of ${last}` : ""}
           </span>
         )}
       </div>
-      {error ? (
-        <ErrorState error={error} onRetry={reload} />
-      ) : !data ? (
-        <div className="cw-page-body">{loading ? <SkeletonLines lines={5} /> : null}</div>
-      ) : (
-        <>
-          <div className="cw-page-body">
-            <Marked text={data.text} quotes={quotes} />
-          </div>
-          {data.hidden_text ? <HiddenText text={data.hidden_text} /> : null}
-        </>
-      )}
-    </article>
+      <article className="ev-sheet">
+        <span className="ev-sheet-label">
+          {doc?.module ? `Module ${doc.module} · ` : ""}Page {page} · as stored
+        </span>
+        {error ? (
+          <ErrorState error={error} onRetry={reload} />
+        ) : !data ? (
+          loading ? <SkeletonLines lines={6} /> : null
+        ) : (
+          <>
+            <div className={`ev-sheet-body${arabic ? " ar" : ""}`} {...(arabic ? { dir: "rtl", lang: "ar" } : {})}>
+              {data.text.trim() ? <Marked text={data.text} quotes={quotes} /> : <span className="sub">This page has no readable text.</span>}
+            </div>
+            {missing && data.text.trim() ? <p className="ev-note">{missing === 1 ? "One quote is" : `${missing} quotes are`} not found word for word on this page.</p> : null}
+            {data.hidden_text ? <HiddenText text={data.hidden_text} /> : null}
+          </>
+        )}
+      </article>
+    </section>
   );
 }
 

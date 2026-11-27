@@ -29,7 +29,7 @@ test.describe("promotion", () => {
     const errors = watchErrors(page);
     await open(page, "/cases/CASE-1043/checks/cr-1043-pv-01", PEOPLE.alex);
     await main(page).getByRole("button", { name: "Mark evidence opened" }).click();
-    await main(page).getByRole("button", { name: "Confirm", exact: true }).click();
+    await main(page).getByRole("button", { name: "Confirm the finding" }).click();
     await expect(dialog(page)).toBeVisible();
     await dialog(page).getByRole("checkbox", { name: /I read the evidence/ }).check();
     await dialog(page).getByRole("button", { name: "Confirm", exact: true }).click();
