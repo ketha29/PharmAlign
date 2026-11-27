@@ -120,9 +120,9 @@ export function Shell() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== "k") return;
-      if (document.activeElement?.closest('[aria-modal="true"]')) return;
-      e.preventDefault();
       const inside = document.activeElement?.closest("#assistant-panel");
+      if (!inside && document.activeElement?.closest('[aria-modal="true"]')) return;
+      e.preventDefault();
       assistant.setOpen(inside ? false : true);
       if (!inside) document.getElementById("as-question")?.focus();
     };

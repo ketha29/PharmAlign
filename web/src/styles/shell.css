@@ -248,7 +248,7 @@ body {
 /* ---------------------------------------------------------------- Body and side nav */
 .shell-body {
   display: grid;
-  grid-template-columns: var(--sidenav-w) minmax(0, 1fr) auto;
+  grid-template-columns: var(--sidenav-w) minmax(0, 1fr);
   min-height: 0;
   min-width: 0;
 }
@@ -365,7 +365,7 @@ body {
 }
 @media (max-width: 1279px) {
   .shell-body {
-    grid-template-columns: 72px minmax(0, 1fr) auto;
+    grid-template-columns: 72px minmax(0, 1fr);
   }
   .sidenav {
     padding-left: 12px;
@@ -409,7 +409,7 @@ body {
     display: inline-flex;
   }
   .shell-body {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sidenav {
     position: fixed;
