@@ -85,7 +85,7 @@ test("a side panel traps focus and gives it back", async ({ page }) => {
   }
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);
-  expect(await page.evaluate(() => document.activeElement?.closest("tr")?.textContent ?? "")).toContain("G-S05");
+  expect(await page.evaluate(() => document.activeElement?.closest("[role='row']")?.textContent ?? "")).toContain("G-S05");
 });
 
 test("the person menu works with the keyboard", async ({ page }) => {
