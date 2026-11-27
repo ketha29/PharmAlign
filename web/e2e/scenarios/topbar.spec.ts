@@ -30,7 +30,7 @@ for (const v of VIEWS) {
 
 test("View as lists two roles, and only the Platform Admin can register a document", async ({ page }) => {
   await open(page, "/admin/library", PEOPLE.alex);
-  await expect(main(page).getByRole("heading", { level: 1, name: "Document library" })).toBeVisible();
+  await expect(main(page).getByRole("heading", { level: 1, name: "What the agents know" })).toBeVisible();
   await settled(page);
   await expect(main(page).getByRole("button", { name: "Register a document" })).toHaveCount(0);
   await page.getByRole("button", { name: /View as/ }).click();

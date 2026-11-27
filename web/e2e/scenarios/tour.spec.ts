@@ -66,8 +66,8 @@ test("first visits, returning visits and replay from Settings", async ({ page })
   const categories = page.getByRole("region", { name: "Document categories" });
   await expectArrowAt(tour, categories);
   await categories.getByRole("button", { name: /Laws and regulations/ }).click();
-  await expect(page.getByRole("cell", { name: /Example medicines law/ })).toHaveCount(1);
-  await expect(page.getByRole("cell", { name: /Example quality guideline/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Example medicines law/ })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /Example quality guideline/ })).toHaveCount(0);
   await tour.getByRole("button", { name: "Next" }).click();
   const status = page.getByRole("combobox", { name: "Legal status" });
   await expectArrowAt(tour, status);
