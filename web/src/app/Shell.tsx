@@ -2,46 +2,57 @@
 // In demo mode, `?as=<personId>` on any URL switches person once (handy for links and tests).
 import { type RefCallback, Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { CONTRACT_VERSION } from "../api";
+import { api } from "../api";
 import { ErrorState, Icon, OpenAccessNotice, SkeletonLines } from "../components";
+import { useApi } from "../hooks/useApi";
 import { AssistantDock } from "./assistant/AssistantDock";
 import { useAssistant } from "./assistant/AssistantContext";
-import { NAVIGATION } from "./navigation";
+import { NAVIGATION, type NavItem } from "./navigation";
 import { useSession } from "./session";
 import { TopBar } from "./TopBar";
 import { hasSeenTour, LIBRARY_PATH, rememberTour, TOUR_STEPS, type TourAnchors, WorkspaceTour } from "./WorkspaceTour";
 
+/** Live counts beside a nav item: unread notifications, open gap candidates. */
+function NavBadge({ kind }: { kind: NonNullable<NavItem["badge"]> }) {
+  const { me, workspace } = useSession();
+  const ws = workspace?.id;
+  const unread = useApi(() => api.listNotifications({ limit: 50 }), [me?.person_id], { enabled: kind === "unread" });
+  const gaps = useApi(() => api.listGaps(ws ?? "", { limit: 200 }), [ws], { enabled: kind === "gaps" && Boolean(ws) });
+  const n =
+    kind === "unread"
+      ? (unread.data?.items ?? []).filter((x) => x.state !== "acknowledged").length
+      : (gaps.data?.items ?? []).filter((g) => g.status === "candidate").length;
+  if (!n) return null;
+  return (
+    <span className={`nav-badge nav-badge-${kind}`} aria-label={kind === "unread" ? `${n} unread` : `${n} to review`}>
+      {n}
+    </span>
+  );
+}
+
 function SideNav({ open, onNavigate, libraryAnchor }: { open: boolean; onNavigate: (to: string) => void; libraryAnchor?: RefCallback<HTMLAnchorElement> }) {
   const { view } = useSession();
   const sections = view ? NAVIGATION[view] : [];
+  const dense = sections.some((s) => s.dense);
   return (
-    <nav className={`sidenav ${open ? "sidenav-open" : ""}`} aria-label="Main">
-      <div className="sidenav-scroll">
-        {sections.map((s) => (
-          <div className="nav-section" key={s.label}>
-            <div className="nav-section-label">{s.label}</div>
-            <ul>
-              {s.items.map((it) => (
-                <li key={it.to}>
-                  <NavLink to={it.to} end={it.end} ref={it.to === LIBRARY_PATH ? libraryAnchor : undefined}
-                    className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`} onClick={() => onNavigate(it.to)}>
-                    <Icon name={it.icon} />
-                    <span>{it.label}</span>
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-      <div className="sidenav-foot">
-        <div className="row xsmall">
-          <Icon name="beaker" size={12} />
-          <span>Synthetic data</span>
+    <nav className={`sidenav ${dense ? "sidenav-dense" : ""} ${open ? "sidenav-open" : ""}`} aria-label="Main">
+      {sections.map((s) => (
+        <div className="nav-section" key={s.label}>
+          <div className="nav-section-label lbl">{s.label}</div>
+          <ul>
+            {s.items.map((it) => (
+              <li key={it.to}>
+                <NavLink to={it.to} end={it.end} ref={it.to === LIBRARY_PATH ? libraryAnchor : undefined} title={it.label}
+                  className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`} onClick={() => onNavigate(it.to)}>
+                  <Icon name={it.icon} size={18} />
+                  <span className="nav-link-label truncate">{it.label}</span>
+                  {it.badge ? <NavBadge kind={it.badge} /> : null}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
         </div>
-        <p className="xsmall muted">All companies, products, cases and people are fictional.</p>
-        <p className="xsmall muted mono">contract {CONTRACT_VERSION}</p>
-      </div>
+      ))}
     </nav>
   );
 }
@@ -159,6 +170,7 @@ export function Shell() {
         }} />
         {navOpen || firstStep ? <div className="nav-scrim" onClick={() => { setNavOpen(false); if (firstStep) closeTour(); }} aria-hidden="true" /> : null}
         <main id="main" className="main" tabIndex={-1}>
+          <div className="main-inner">
           <OpenAccessNotice />
           {error ? (
             <ErrorState error={error} />
@@ -173,6 +185,7 @@ export function Shell() {
               } satisfies TourAnchors} />
             </Suspense>
           )}
+          </div>
         </main>
         <AssistantDock />
       </div>

@@ -1,8 +1,7 @@
 /* The Knowledge Assistant panel. It sits beside the page, so the page stays usable while it is open. */
 .assistant {
-  position: sticky;
-  top: var(--topbar-h);
-  height: calc(100vh - var(--topbar-h));
+  position: relative;
+  min-height: 0;
   width: 432px;
   flex: none;
   display: flex;
@@ -21,6 +20,8 @@
   .assistant {
     position: fixed;
     right: 0;
+    top: var(--topbar-h);
+    bottom: 0;
     z-index: 45;
     width: min(432px, 100vw);
     box-shadow: var(--shadow-pop);
@@ -399,43 +400,6 @@
 .as-box textarea {
   flex: 1;
   resize: none;
-}
-
-/* The Ask button in the top bar. */
-.ask-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 10px 0 11px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r-md);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  font: inherit;
-  font-size: var(--fs-md);
-  font-weight: 600;
-  cursor: pointer;
-}
-.ask-btn:hover,
-.ask-btn[aria-expanded="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-.ask-btn kbd {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  padding: 1px 5px;
-  border: 1px solid currentColor;
-  border-radius: var(--r-sm);
-  opacity: 0.8;
-}
-@media (max-width: 900px) {
-  .ask-btn kbd {
-    display: none;
-  }
 }
 
 /* The source page that a citation opens. */

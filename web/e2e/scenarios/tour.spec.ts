@@ -61,7 +61,7 @@ test("first visits, returning visits and replay from Settings", async ({ page })
 
   await page.goto("/notifications");
   const tour = page.getByRole("dialog");
-  await expectArrowAt(tour, page.getByRole("link", { name: "Document library" }));
+  await expectArrowAt(tour, page.getByRole("link", { name: /^(Document )?library$/i }));
   await tour.getByRole("button", { name: "Open library" }).click();
   const categories = page.getByRole("region", { name: "Document categories" });
   await expectArrowAt(tour, categories);
