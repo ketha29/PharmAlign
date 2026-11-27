@@ -51,9 +51,8 @@ test("the Demo page opens for the admin and shows the counts", async ({ page }) 
   expect(status.people).toBe(8);
   expect(status.cases).toBeGreaterThan(0);
   const panel = main(page).locator("#demo-data");
-  await expect(panel.getByText("People", { exact: true }).locator("xpath=following-sibling::*[1]")).toHaveText(String(status.people));
-  await expect(panel.getByText("Cases", { exact: true }).locator("xpath=following-sibling::*[1]")).toHaveText(String(status.cases));
-  await expect(panel.getByRole("cell", { name: "United Arab Emirates", exact: true })).toBeVisible();
-  await expect(panel.getByRole("cell", { name: "Saudi Arabia", exact: true })).toHaveCount(0);
-  await expect(panel.getByRole("button", { name: "Reset the demo" })).toBeEnabled();
+  await expect(panel.getByText("People · cases", { exact: true }).locator("xpath=following-sibling::*[1]")).toHaveText(`${status.people} · ${status.cases}`);
+  await expect(panel.getByText("United Arab Emirates", { exact: true })).toBeVisible();
+  await expect(panel.getByText("Saudi Arabia", { exact: true })).toHaveCount(0);
+  await expect(main(page).getByRole("button", { name: "Reset the demo" })).toBeEnabled();
 });
