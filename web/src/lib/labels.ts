@@ -35,7 +35,7 @@ export const CASE_STATUS_LABEL: Record<CaseStatus, string> = {
   held: "Held",
   with_company: "With company",
   in_review: "In review",
-  promoted: "Awaiting signature",
+  promoted: "To be signed",
   signed: "Signed",
   recording: "Recording",
   closed: "Closed",
