@@ -14115,6 +14115,24 @@ components:
           default: false
           title: Clock Stopped
           type: boolean
+        topic:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: A few words on what it asks about. When none was given, the names of the linked checks.
+          title: Topic
+        rationale:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: Why it is asked. When none was given, the first linked check's finding.
+          title: Rationale
       required:
       - id
       - case_id
@@ -14158,6 +14176,22 @@ components:
             - ar
           title: Texts
           type: object
+        topic:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Topic
+        rationale:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Rationale
       required:
       - check_ids
       - texts
@@ -14208,6 +14242,22 @@ components:
             - ar
           title: Texts
           type: object
+        topic:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Topic
+        rationale:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Rationale
       required:
       - texts
       title: QuestionUpdate

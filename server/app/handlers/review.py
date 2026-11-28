@@ -120,10 +120,28 @@ async def reopen(req, ctx):
     return done
 
 
+async def _explained(ctx, questions: list[m.Question]) -> list[m.Question]:
+    """Fills a missing topic and rationale from the checks the question is linked to."""
+    if all(q.topic and q.rationale for q in questions):
+        return questions
+    row = ROW["check_result"]
+    case_ids = {q.case_id for q in questions}
+    checks = {c.check_id: c for c in await CHECKS.list(ctx, row.case_id.in_(case_ids), row.is_current.is_(True))}
+    out = []
+    for q in questions:
+        linked = [checks[i] for i in q.check_ids if i in checks]
+        names = [c.name for c in linked]
+        topic = q.topic or (None if not names else names[0] if len(names) == 1 else f"{names[0]} and {len(names) - 1} more")
+        rationale = q.rationale or next((c.summary for c in linked if c.summary), None)
+        out.append(q.model_copy(update={"topic": topic, "rationale": rationale}))
+    return out
+
+
 @op("GET", "/api/v1/cases/{case_id}/questions")
 async def list_questions(req, ctx):
     await get_case(ctx, req.path.case_id)
-    return await QUESTIONS.page(ctx, req.query, ROW["question"].case_id == req.path.case_id)
+    page = await QUESTIONS.page(ctx, req.query, ROW["question"].case_id == req.path.case_id)
+    return {**page, "items": await _explained(ctx, page["items"])}
 
 
 @op("POST", "/api/v1/cases/{case_id}/questions")
@@ -132,7 +150,7 @@ async def draft_question(req, ctx):
     if not any(t.strip() for t in req.body.texts.values()):
         invalid("A question needs text in at least one language.")
     q = m.Question(id=ctx.id("q"), case_id=case.id, status="draft", check_ids=req.body.check_ids, texts=req.body.texts, drafted_by="person",
-                   sent_by=None, sent_at=None, reply_due_at=None, clock_stopped=False)
+                   sent_by=None, sent_at=None, reply_due_at=None, clock_stopped=False, topic=req.body.topic, rationale=req.body.rationale)
     QUESTIONS.add(ctx, q)
     ctx.timeline(case.id, "question_drafted", f"{await name_of(ctx, ctx.person_id)} drafted a question.", {"type": "person", "id": ctx.person_id}, q.id)
     ctx.audit("question_drafted", "question", q.id, case.id, after=q)
@@ -143,7 +161,11 @@ async def draft_question(req, ctx):
 async def edit_question(req, ctx):
     q = await QUESTIONS.require(ctx, req.path.question_id, "Question", for_update=True)
     enforce_guards([guard("draft_only", q.status == "draft", f"The question is {q.status}. Only drafts can be edited.")], "Edit refused")
-    done = await QUESTIONS.save(ctx, q.model_copy(update={"texts": req.body.texts}))
+    update = {"texts": req.body.texts}
+    for key in ("topic", "rationale"):
+        if getattr(req.body, key) is not None:
+            update[key] = getattr(req.body, key)
+    done = await QUESTIONS.save(ctx, q.model_copy(update=update))
     ctx.audit("question_edited", "question", q.id, q.case_id, before=q.texts, after=done.texts)
     return done
 

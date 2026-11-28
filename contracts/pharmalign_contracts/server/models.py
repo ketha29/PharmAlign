@@ -1244,15 +1244,21 @@ class Question(Strict):
     sent_at: Optional[Timestamp] = None
     reply_due_at: Optional[Timestamp] = None
     clock_stopped: bool = False
+    topic: Optional[ShortText] = Field(None, description="A few words on what it asks about. When none was given, the names of the linked checks.")
+    rationale: Optional[ShortText] = Field(None, description="Why it is asked. When none was given, the first linked check's finding.")
 
 
 class QuestionCreate(Strict):
     check_ids: Annotated[list[Identifier], Field(min_length=1)]
     texts: dict[Language, Annotated[str, Field(min_length=1)]]
+    topic: Optional[ShortText] = None
+    rationale: Optional[ShortText] = None
 
 
 class QuestionUpdate(Strict):
     texts: dict[Language, Annotated[str, Field(min_length=1)]]
+    topic: Optional[ShortText] = None
+    rationale: Optional[ShortText] = None
 
 
 class QuestionSend(Strict):

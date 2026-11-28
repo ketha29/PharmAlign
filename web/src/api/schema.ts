@@ -5712,6 +5712,18 @@ export interface components {
              * @default false
              */
             clock_stopped?: boolean;
+            /**
+             * Topic
+             * @description A few words on what it asks about. When none was given, the names of the linked checks.
+             * @default null
+             */
+            topic?: string | null;
+            /**
+             * Rationale
+             * @description Why it is asked. When none was given, the first linked check's finding.
+             * @default null
+             */
+            rationale?: string | null;
         };
         /** QuestionClose */
         QuestionClose: {
@@ -5726,6 +5738,16 @@ export interface components {
             texts: {
                 [key: string]: string;
             };
+            /**
+             * Topic
+             * @default null
+             */
+            topic?: string | null;
+            /**
+             * Rationale
+             * @default null
+             */
+            rationale?: string | null;
         };
         /** QuestionPage */
         QuestionPage: {
@@ -5755,6 +5777,16 @@ export interface components {
             texts: {
                 [key: string]: string;
             };
+            /**
+             * Topic
+             * @default null
+             */
+            topic?: string | null;
+            /**
+             * Rationale
+             * @default null
+             */
+            rationale?: string | null;
         };
         /** ReadinessCheck */
         ReadinessCheck: {

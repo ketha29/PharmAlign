@@ -45,3 +45,16 @@ async def test_a_resolved_thread_keeps_its_note_and_can_be_reopened(http):
     assert any(g["guard"] == "no_open_threads" and not g["passed"] for g in gate["guards"])
     twice = await http.post(f"/api/v1/threads/{thread['id']}/reopen", json={"reason": "Again."}, headers=headers("p-alex"))
     assert twice.status_code == 409
+
+
+async def test_a_question_says_what_it_asks_about_and_why(http):
+    listed = (await http.get("/api/v1/cases/CASE-1042/questions", headers=headers("p-alex"))).json()["items"]
+    drafted = next(q for q in listed if q["check_ids"] == ["QUAL-07", "SAME-01"])
+    assert drafted["topic"] == "Long-term stability conditions and 1 more"
+    assert drafted["rationale"].startswith("Long-term data at 25")
+
+    mine = await http.post("/api/v1/cases/CASE-1042/questions", json={"check_ids": ["LBL-02"], "texts": {"en": "Which dose is right?"}, "topic": "Leaflet dose", "rationale": "The two leaflets differ."}, headers=headers("p-alex"))
+    assert mine.status_code == 201, mine.text
+    assert (mine.json()["topic"], mine.json()["rationale"]) == ("Leaflet dose", "The two leaflets differ.")
+    edited = await http.patch(f"/api/v1/questions/{mine.json()['id']}", json={"texts": {"en": "Which dose is right, 500 mg or 1000 mg?"}}, headers=headers("p-alex"))
+    assert edited.json()["topic"] == "Leaflet dose"
