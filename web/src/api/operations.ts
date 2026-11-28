@@ -161,6 +161,7 @@ export const OPERATIONS = {
   post_api_v1_simulations_simulation_id_events: { method: "POST", path: "/api/v1/simulations/{simulation_id}/events", summary: "Deliver a staged event, such as a foreign notice", tag: "Simulation", views: ["platform_admin","process_owner"], simulationOnly: true, stream: false },
   get_api_v1_simulations_compare: { method: "GET", path: "/api/v1/simulations/compare", summary: "Compare a governed run with an ungoverned run", tag: "Simulation", views: ["platform_admin","process_owner"], simulationOnly: true, stream: false },
   get_api_v1_audit_events: { method: "GET", path: "/api/v1/audit-events", summary: "Filtered log", tag: "Audit", views: ["auditor"], simulationOnly: false, stream: false },
+  get_api_v1_audit_events_actions: { method: "GET", path: "/api/v1/audit-events/actions", summary: "The actions in the log, for a filter", tag: "Audit", views: ["auditor"], simulationOnly: false, stream: false },
   get_api_v1_cases_case_id_reconstruct: { method: "GET", path: "/api/v1/cases/{case_id}/reconstruct", summary: "Everything that happened, from saved records", tag: "Audit", views: ["auditor"], simulationOnly: false, stream: false },
   get_api_v1_audit_verify: { method: "GET", path: "/api/v1/audit/verify", summary: "Check that the log hasn't been altered", tag: "Audit", views: ["auditor"], simulationOnly: false, stream: false },
   get_health: { method: "GET", path: "/health", summary: "Liveness", tag: "Operations", views: null, simulationOnly: false, stream: false },

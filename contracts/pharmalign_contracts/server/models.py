@@ -1885,6 +1885,12 @@ class CaseReconstruction(Strict):
     )
 
 
+class AuditActions(Strict):
+    """The actions recorded in this workspace's log, for a filter."""
+
+    actions: list[Slug]
+
+
 class AuditVerification(Strict):
     ok: bool
     rows_checked: int

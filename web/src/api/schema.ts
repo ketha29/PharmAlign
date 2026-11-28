@@ -2242,6 +2242,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audit-events/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The actions in the log, for a filter
+         * @description Every distinct action this workspace's log holds, in order. No counts.
+         */
+        get: operations["get_api_v1_audit_events_actions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cases/{case_id}/reconstruct": {
         parameters: {
             query?: never;
@@ -2696,6 +2716,14 @@ export interface components {
              * @example ar
              */
             language?: string;
+        };
+        /**
+         * AuditActions
+         * @description The actions recorded in this workspace's log, for a filter.
+         */
+        AuditActions: {
+            /** Actions */
+            actions: string[];
         };
         /** AuditEvent */
         AuditEvent: {
@@ -16268,6 +16296,44 @@ export interface operations {
             };
             /** @description The request breaks the contract. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_api_v1_audit_events_actions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditActions"];
+                };
+            };
+            /** @description Not signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description This view may not do this. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -8081,6 +8081,37 @@ paths:
       - auditor
       tags:
       - Audit
+  /api/v1/audit-events/actions:
+    get:
+      summary: The actions in the log, for a filter
+      operationId: get_api_v1_audit_events_actions
+      description: Every distinct action this workspace's log holds, in order. No counts.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditActions'
+        '401':
+          description: Not signed in.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: This view may not do this.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      x-allowed-views:
+      - auditor
+      tags:
+      - Audit
   /api/v1/cases/{case_id}/reconstruct:
     get:
       summary: Everything that happened, from saved records
@@ -8822,6 +8853,20 @@ components:
           title: Language
           type: string
       title: AssistantSessionCreate
+      type: object
+    AuditActions:
+      additionalProperties: false
+      description: The actions recorded in this workspace's log, for a filter.
+      properties:
+        actions:
+          items:
+            pattern: ^[a-z][a-z0-9_-]{0,63}$
+            type: string
+          title: Actions
+          type: array
+      required:
+      - actions
+      title: AuditActions
       type: object
     AuditEvent:
       additionalProperties: false

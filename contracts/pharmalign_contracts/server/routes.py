@@ -288,6 +288,8 @@ ROUTES: dict[str, list[R]] = {
     "Audit": [
         R("GET", "/api/v1/audit-events", "Filtered log", m.page_of(m.AuditEvent), query=(Q("case_id"), Q("actor_id"), Q("action"), Q("object_id"),
                                                                               Q("from", "Only events at or after this time (ISO 8601)."), Q("to", "Only events before this time (ISO 8601)."), *PAGING), views=AUDITOR),
+        R("GET", "/api/v1/audit-events/actions", "The actions in the log, for a filter", m.AuditActions, views=AUDITOR,
+          description="Every distinct action this workspace's log holds, in order. No counts."),
         R("GET", "/api/v1/cases/{case_id}/reconstruct", "Everything that happened, from saved records", m.CaseReconstruction, views=AUDITOR),
         R("GET", "/api/v1/audit/verify", "Check that the log hasn't been altered", m.AuditVerification, views=AUDITOR),
     ],
