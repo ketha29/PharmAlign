@@ -484,6 +484,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/recently-cited": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Library documents agents cited most recently
+         * @description Counted from the current check results of this country: each check's source and the library passages its evidence quotes. Latest first.
+         */
+        get: operations["get_api_v1_workspaces_workspace_id_recently_cited"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/adoptions": {
         parameters: {
             query?: never;
@@ -6055,6 +6075,34 @@ export interface components {
              */
             finished_at?: string | null;
         };
+        /**
+         * RecentlyCited
+         * @description A library document agents cited in this country's checks: how often, and when last.
+         */
+        RecentlyCited: {
+            /** Document Id */
+            document_id: string;
+            /** Title */
+            title: string;
+            /** Citations */
+            citations: number;
+            /**
+             * Last Cited At
+             * Format: date-time
+             */
+            last_cited_at: string;
+        };
+        /** RecentlyCitedPage */
+        RecentlyCitedPage: {
+            /** Items */
+            items: components["schemas"]["RecentlyCited"][];
+            /**
+             * Next Cursor
+             * @description Pass as `cursor` for the next page. Null on the last page.
+             * @default null
+             */
+            next_cursor?: string | null;
+        };
         /** RecheckRequest */
         RecheckRequest: {
             /**
@@ -9543,6 +9591,69 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["GuardProblem"];
+                };
+            };
+            /** @description The request breaks the contract. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_api_v1_workspaces_workspace_id_recently_cited: {
+        parameters: {
+            query?: {
+                /** @description From `next_cursor`. */
+                cursor?: string;
+                /** @description Page size, up to 200. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentlyCitedPage"];
+                };
+            };
+            /** @description Not signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description This view may not do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description The request breaks the contract. */

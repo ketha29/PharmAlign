@@ -111,6 +111,8 @@ ROUTES: dict[str, list[R]] = {
         R("GET", "/api/v1/document-versions/{version_id}/quality", "Quality gate result and flagged pages", m.QualityReport, views=ALL),
         R("POST", "/api/v1/document-versions/{version_id}/review", "Approve or reject a version", m.DocumentReview, 201, body=m.DocumentReviewRequest,
           views=OWNER, guarded=True, description="Refused for the person who added the version."),
+        R("GET", "/api/v1/workspaces/{workspace_id}/recently-cited", "Library documents agents cited most recently", m.page_of(m.RecentlyCited), query=PAGING, views=ALL,
+          description="Counted from the current check results of this country: each check's source and the library passages its evidence quotes. Latest first."),
         R("GET", "/api/v1/workspaces/{workspace_id}/adoptions", "This country's status for each document", m.page_of(m.Adoption), query=PAGING, views=ALL),
         R("PUT", "/api/v1/workspaces/{workspace_id}/adoptions/{version_id}", "Set this country's legal status and level", m.Adoption, body=m.AdoptionUpdate, views=OWNER),
         R("GET", "/api/v1/workspaces/{workspace_id}/slots", "Required document slots and their status", m.page_of(m.Slot), query=PAGING, views=ALL),

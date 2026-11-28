@@ -284,6 +284,26 @@ async def set_adoption(req, ctx):
     return a
 
 
+@op("GET", "/api/v1/workspaces/{workspace_id}/recently-cited")
+async def recently_cited(req, ctx):
+    """Which library documents the checks rely on now. A check counts once per document, at its last update."""
+    wctx = await reach(ctx, req.path.workspace_id)
+    row = ROW["check_result"]
+    seen: dict[str, tuple[int, object]] = {}
+    for c in await STORES["check_result"].list(wctx, row.is_current.is_(True)):
+        docs = {c.source.doc_id} if c.source else set()
+        docs |= {e.anchor.split(":", 1)[0] for e in c.evidence}
+        for doc_id in docs:
+            n, last = seen.get(doc_id, (0, None))
+            seen[doc_id] = (n + 1, c.updated_at if last is None or c.updated_at > last else last)
+    out = []
+    for doc_id, (n, last) in sorted(seen.items(), key=lambda kv: kv[1][1], reverse=True):
+        doc = await STORES["document"].get(wctx, doc_id)
+        if doc:  # dossier files are not library documents
+            out.append(m.RecentlyCited(document_id=doc.id, title=doc.title, citations=n, last_cited_at=last))
+    return paginate(out, with_limit(req.query, 10))
+
+
 @op("GET", "/api/v1/workspaces/{workspace_id}/slots")
 async def list_slots(req, ctx):
     wctx = await reach(ctx, req.path.workspace_id)

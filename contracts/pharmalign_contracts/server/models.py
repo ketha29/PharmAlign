@@ -309,6 +309,15 @@ class Document(DocumentCreate):
     next_check_on: Optional[date] = None
 
 
+class RecentlyCited(Strict):
+    """A library document agents cited in this country's checks: how often, and when last."""
+
+    document_id: Identifier
+    title: ShortText
+    citations: Annotated[int, Field(ge=1)]
+    last_cited_at: Timestamp
+
+
 class DocumentVersion(Strict):
     id: Identifier
     document_id: Identifier
