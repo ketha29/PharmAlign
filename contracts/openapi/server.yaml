@@ -8719,6 +8719,35 @@ components:
           format: date-time
           title: Created At
           type: string
+        stage:
+          anyOf:
+          - enum:
+            - received
+            - ai_checks
+            - officer_review
+            - ready_to_decide
+            - to_be_signed
+            - recording
+            - closed
+            type: string
+          - type: 'null'
+          default: null
+          description: Where the case is on the queue's journey. Set on the queue list only.
+          title: Stage
+        recommendation_choice:
+          anyOf:
+          - pattern: ^[a-z][a-z0-9_-]{0,63}$
+            type: string
+          - type: 'null'
+          default: null
+          description: The current recommendation's choice. Set on the queue list only.
+          title: Recommendation Choice
+        open_questions:
+          default: 0
+          description: Questions to the company that are drafted or sent and not yet closed. Set on the queue list
+            only.
+          title: Open Questions
+          type: integer
         pack_version_id:
           maxLength: 128
           minLength: 1
@@ -8919,6 +8948,35 @@ components:
           format: date-time
           title: Created At
           type: string
+        stage:
+          anyOf:
+          - enum:
+            - received
+            - ai_checks
+            - officer_review
+            - ready_to_decide
+            - to_be_signed
+            - recording
+            - closed
+            type: string
+          - type: 'null'
+          default: null
+          description: Where the case is on the queue's journey. Set on the queue list only.
+          title: Stage
+        recommendation_choice:
+          anyOf:
+          - pattern: ^[a-z][a-z0-9_-]{0,63}$
+            type: string
+          - type: 'null'
+          default: null
+          description: The current recommendation's choice. Set on the queue list only.
+          title: Recommendation Choice
+        open_questions:
+          default: 0
+          description: Questions to the company that are drafted or sent and not yet closed. Set on the queue list
+            only.
+          title: Open Questions
+          type: integer
       required:
       - id
       - case_type

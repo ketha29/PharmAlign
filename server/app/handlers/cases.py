@@ -3,6 +3,7 @@ from pharmalign_contracts.server import models as m
 from sqlalchemy import func, select
 
 from ..context import TIMELINE
+from ..domain import rules
 from ..domain.guards import assign_guards
 from ..ops import op
 from ..paging import paginate
@@ -33,7 +34,33 @@ async def list_cases(req, ctx):
     found.sort(key=lambda d: d.id, reverse=True)
     found.sort(key=lambda d: d.next_deadline.isoformat() if d.next_deadline else "9")
     found.sort(key=lambda d: 1 if d.status in FROZEN and d.status != "promoted" else 0)
-    return paginate([as_summary(d) for d in found], q)
+    page = paginate([as_summary(d) for d in found], q)
+    return {**page, "items": await _with_journey(ctx, page["items"])}
+
+
+_STAGE = {"intake": "received", "in_pipeline": "ai_checks", "held": "officer_review", "with_company": "officer_review",
+          "in_review": "officer_review", "promoted": "to_be_signed", "signed": "recording", "recording": "recording", "closed": "closed"}
+
+
+async def _with_journey(ctx, cases: list[m.CaseSummary]) -> list[m.CaseSummary]:
+    """Adds the stage, the current recommendation and the open question count to each case on one page of the queue."""
+    if not cases:
+        return cases
+    ids = [c.id for c in cases]
+    rec_row, q_row = ROW["recommendation_version"], ROW["question"]
+    choices = {r.case_id: r.choice for r in await STORES["recommendation_version"].list(ctx, rec_row.case_id.in_(ids), rec_row.is_current.is_(True))}
+    open_q: dict[str, int] = {}
+    for q in await STORES["question"].list(ctx, q_row.case_id.in_(ids), q_row.status.in_(("draft", "sent"))):
+        open_q[q.case_id] = open_q.get(q.case_id, 0) + 1
+    out = []
+    for c in cases:
+        stage = _STAGE[c.status]
+        if c.status == "in_review":
+            facts = await facts_of(ctx, await get_case(ctx, c.id))
+            if all(g.passed for g in rules.promote_guard(facts)):
+                stage = "ready_to_decide"
+        out.append(c.model_copy(update={"stage": stage, "recommendation_choice": choices.get(c.id), "open_questions": open_q.get(c.id, 0)}))
+    return out
 
 
 @op("POST", "/api/v1/cases")

@@ -58,3 +58,16 @@ async def test_a_question_says_what_it_asks_about_and_why(http):
     assert (mine.json()["topic"], mine.json()["rationale"]) == ("Leaflet dose", "The two leaflets differ.")
     edited = await http.patch(f"/api/v1/questions/{mine.json()['id']}", json={"texts": {"en": "Which dose is right, 500 mg or 1000 mg?"}}, headers=headers("p-alex"))
     assert edited.json()["topic"] == "Leaflet dose"
+
+
+async def test_the_queue_says_where_each_case_is_and_what_the_ai_recommends(http):
+    items = {c["id"]: c for c in (await http.get("/api/v1/cases?limit=200", headers=headers("p-alex"))).json()["items"]}
+    assert items["CASE-1042"]["stage"] == "officer_review" and items["CASE-1042"]["recommendation_choice"]
+    assert items["CASE-1042"]["open_questions"] >= 1
+    assert items["CASE-1044"]["stage"] == "to_be_signed"
+    stages = {c["stage"] for c in items.values()}
+    assert stages <= {"received", "ai_checks", "officer_review", "ready_to_decide", "to_be_signed", "recording", "closed"}
+    for c in items.values():
+        if c["status"] == "in_review":
+            gate = (await http.get(f"/api/v1/cases/{c['id']}/promotion-check", headers=headers("p-alex"))).json()
+            assert (c["stage"] == "ready_to_decide") == gate["can_promote"], c["id"]

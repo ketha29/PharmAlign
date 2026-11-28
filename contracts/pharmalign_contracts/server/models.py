@@ -877,6 +877,7 @@ class Licence(Strict):
 CaseStatus = Literal[
     "intake", "in_pipeline", "held", "with_company", "in_review", "promoted", "signed", "recording", "closed"
 ]
+CaseStage = Literal["received", "ai_checks", "officer_review", "ready_to_decide", "to_be_signed", "recording", "closed"]
 
 
 class NewDossierDocument(Strict):
@@ -909,6 +910,9 @@ class CaseSummary(Strict):
     blocking_checks_open: int = 0
     next_deadline: Optional[Timestamp] = None
     created_at: Timestamp
+    stage: Optional[CaseStage] = Field(None, description="Where the case is on the queue's journey. Set on the queue list only.")
+    recommendation_choice: Optional[Slug] = Field(None, description="The current recommendation's choice. Set on the queue list only.")
+    open_questions: int = Field(0, description="Questions to the company that are drafted or sent and not yet closed. Set on the queue list only.")
 
 
 class CaseDetail(CaseSummary):

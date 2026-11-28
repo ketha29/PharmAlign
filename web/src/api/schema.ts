@@ -2729,6 +2729,24 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Stage
+             * @description Where the case is on the queue's journey. Set on the queue list only.
+             * @default null
+             */
+            stage?: ("received" | "ai_checks" | "officer_review" | "ready_to_decide" | "to_be_signed" | "recording" | "closed") | null;
+            /**
+             * Recommendation Choice
+             * @description The current recommendation's choice. Set on the queue list only.
+             * @default null
+             */
+            recommendation_choice?: string | null;
+            /**
+             * Open Questions
+             * @description Questions to the company that are drafted or sent and not yet closed. Set on the queue list only.
+             * @default 0
+             */
+            open_questions?: number;
             /** Pack Version Id */
             pack_version_id: string;
             /** Kb Snapshot Id */
@@ -2837,6 +2855,24 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Stage
+             * @description Where the case is on the queue's journey. Set on the queue list only.
+             * @default null
+             */
+            stage?: ("received" | "ai_checks" | "officer_review" | "ready_to_decide" | "to_be_signed" | "recording" | "closed") | null;
+            /**
+             * Recommendation Choice
+             * @description The current recommendation's choice. Set on the queue list only.
+             * @default null
+             */
+            recommendation_choice?: string | null;
+            /**
+             * Open Questions
+             * @description Questions to the company that are drafted or sent and not yet closed. Set on the queue list only.
+             * @default 0
+             */
+            open_questions?: number;
         };
         /** CaseSummaryPage */
         CaseSummaryPage: {
