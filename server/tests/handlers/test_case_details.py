@@ -84,3 +84,14 @@ async def test_the_promotion_check_counts_draft_and_sent_questions(http):
     gate = (await http.get("/api/v1/cases/CASE-1042/promotion-check", headers=headers("p-alex"))).json()
     failing = [g for g in gate["guards"] if g["guard"] == "no_open_questions" and not g["passed"]]
     assert gate["questions_draft"] + gate["questions_sent"] == len(failing) and gate["questions_draft"] >= 1
+
+
+async def test_the_signing_package_names_the_promoter_each_waived_check_and_each_source_that_is_down(http):
+    pkg = (await http.get("/api/v1/cases/CASE-1044/signing-package", headers=headers("p-dana"))).json()
+    assert pkg["promoted_by"] == "p-chris" and pkg["promoted_at"]
+    waived = {c["id"] for c in pkg["checks"] if c["status"] == "waived"}
+    assert waived and {w["check_result_id"] for w in pkg["waivers"]} == waived and all(w["check_id"] for w in pkg["waivers"])
+    status = pkg["foreign_status"]
+    assert status["sources_healthy"] == (status["unhealthy_sources"] == [])
+    for s in status["unhealthy_sources"]:
+        assert s["regulator"] in status["warning"]

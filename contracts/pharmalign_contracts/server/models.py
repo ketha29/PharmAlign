@@ -1052,6 +1052,8 @@ class WaiverView(Strict):
     fingerprint: Fingerprint
     at: Timestamp
     valid: bool = Field(description="False once the evidence has changed.")
+    check_result_id: Optional[Identifier] = Field(None, description="The check result it waives. Set in lists that hold waivers of several checks.")
+    check_id: Optional[Identifier] = None
 
 
 class ConfirmationView(Strict):
@@ -1316,12 +1318,20 @@ class Promotion(Strict):
     at: Timestamp
 
 
+class UnhealthySource(Strict):
+    id: Identifier
+    regulator: ShortText
+    health: Slug
+    message: Optional[ShortText] = None
+
+
 class ForeignStatus(Strict):
     reliance_basis_id: Optional[Identifier] = None
     last_checked_at: Optional[Timestamp] = None
     sources_healthy: bool
     open_notices: int = 0
     warning: Optional[ShortText] = None
+    unhealthy_sources: list[UnhealthySource] = Field(default_factory=list, description="Each source that is not delivering, so the warning can name it.")
 
 
 class SigningPackage(Strict):
@@ -1338,6 +1348,8 @@ class SigningPackage(Strict):
     proposed_action: ShortText
     guards: list[GuardResult]
     legal_effect: Literal["legal_act", "record_only", "demonstration_only"]
+    promoted_by: Optional[Identifier] = Field(None, description="The person who reviewed the recommendation and sent the case to be signed.")
+    promoted_at: Optional[Timestamp] = None
 
 
 class DecisionCreate(Strict):

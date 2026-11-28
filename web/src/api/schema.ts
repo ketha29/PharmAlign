@@ -4346,6 +4346,11 @@ export interface components {
              * @default null
              */
             warning?: string | null;
+            /**
+             * Unhealthy Sources
+             * @description Each source that is not delivering, so the warning can name it.
+             */
+            unhealthy_sources?: components["schemas"]["UnhealthySource"][];
         };
         /** Gap */
         Gap: {
@@ -6556,6 +6561,17 @@ export interface components {
              * @enum {string}
              */
             legal_effect: "legal_act" | "record_only" | "demonstration_only";
+            /**
+             * Promoted By
+             * @description The person who reviewed the recommendation and sent the case to be signed.
+             * @default null
+             */
+            promoted_by?: string | null;
+            /**
+             * Promoted At
+             * @default null
+             */
+            promoted_at?: string | null;
         };
         /** Simulation */
         Simulation: {
@@ -7097,6 +7113,20 @@ export interface components {
             /** @default null */
             focus?: components["schemas"]["TurnFocus"] | null;
         };
+        /** UnhealthySource */
+        UnhealthySource: {
+            /** Id */
+            id: string;
+            /** Regulator */
+            regulator: string;
+            /** Health */
+            health: string;
+            /**
+             * Message
+             * @default null
+             */
+            message?: string | null;
+        };
         /** Usage */
         Usage: {
             /** Model Calls */
@@ -7218,6 +7248,17 @@ export interface components {
              * @description False once the evidence has changed.
              */
             valid: boolean;
+            /**
+             * Check Result Id
+             * @description The check result it waives. Set in lists that hold waivers of several checks.
+             * @default null
+             */
+            check_result_id?: string | null;
+            /**
+             * Check Id
+             * @default null
+             */
+            check_id?: string | null;
         };
         /** WatchCoverage */
         WatchCoverage: {

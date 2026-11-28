@@ -98,7 +98,7 @@ async def waive(req, ctx):
     reason = require_reason(req.body.reason)
     case = await get_case(ctx, d.case_id, for_update=True)
     enforce_guards(waive_guards(await facts_of(ctx, case), d, ctx.view, req.body.fingerprint), "Waiver refused", d.fingerprint)
-    view = m.WaiverView(id=ctx.id("wv"), by=ctx.person_id, reason=reason, fingerprint=d.fingerprint, at=ctx.now(), valid=True)
+    view = m.WaiverView(id=ctx.id("wv"), by=ctx.person_id, reason=reason, fingerprint=d.fingerprint, at=ctx.now(), valid=True, check_result_id=d.id, check_id=d.check_id)
     WAIVERS.add(ctx, view, check_result_id=d.id, case_id=d.case_id)
     moved = await CHECKS.save(ctx, d.model_copy(update={"status": "waived", "waiver": view, "updated_at": ctx.now()}))
     ctx.timeline(d.case_id, "check_waived", f"{await name_of(ctx, ctx.person_id)} waived {d.check_id}: {reason}", {"type": "person", "id": ctx.person_id}, d.id)

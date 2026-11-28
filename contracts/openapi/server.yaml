@@ -11640,6 +11640,12 @@ components:
           - type: 'null'
           default: null
           title: Warning
+        unhealthy_sources:
+          description: Each source that is not delivering, so the warning can name it.
+          items:
+            $ref: '#/components/schemas/UnhealthySource'
+          title: Unhealthy Sources
+          type: array
       required:
       - sources_healthy
       title: ForeignStatus
@@ -15688,6 +15694,22 @@ components:
           - demonstration_only
           title: Legal Effect
           type: string
+        promoted_by:
+          anyOf:
+          - maxLength: 128
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: The person who reviewed the recommendation and sent the case to be signed.
+          title: Promoted By
+        promoted_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Promoted At
       required:
       - case_id
       - fingerprint
@@ -16711,6 +16733,37 @@ components:
       - message
       title: TurnRequest
       type: object
+    UnhealthySource:
+      additionalProperties: false
+      properties:
+        id:
+          maxLength: 128
+          minLength: 1
+          title: Id
+          type: string
+        regulator:
+          maxLength: 500
+          minLength: 1
+          title: Regulator
+          type: string
+        health:
+          pattern: ^[a-z][a-z0-9_-]{0,63}$
+          title: Health
+          type: string
+        message:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Message
+      required:
+      - id
+      - regulator
+      - health
+      title: UnhealthySource
+      type: object
     Usage:
       additionalProperties: false
       properties:
@@ -16908,6 +16961,23 @@ components:
           description: False once the evidence has changed.
           title: Valid
           type: boolean
+        check_result_id:
+          anyOf:
+          - maxLength: 128
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: The check result it waives. Set in lists that hold waivers of several checks.
+          title: Check Result Id
+        check_id:
+          anyOf:
+          - maxLength: 128
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Check Id
       required:
       - id
       - by
