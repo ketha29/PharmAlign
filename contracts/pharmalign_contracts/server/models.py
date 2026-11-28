@@ -1559,6 +1559,13 @@ class NoticeRevision(Strict):
     text: Optional[str] = Field(None, description="The notice text of this revision, as the regulator published it.")
 
 
+class ReliedOn(Strict):
+    regulator: ShortText
+    approval_ref: ShortText
+    approved_on: date
+    verified: bool = False
+
+
 class WatchMatch(Strict):
     id: Identifier
     notice_id: Identifier
@@ -1571,6 +1578,9 @@ class WatchMatch(Strict):
     decided_at: Optional[Timestamp] = None
     reason: Optional[Reason] = None
     rereview_case_id: Optional[Identifier] = Field(None, description="The re-review case opened from this match.")
+    target_label: Optional[ShortText] = Field(None, description="The medicine of a case or licence, or the site's name. Set when matches are read.")
+    site: Optional[ShortText] = Field(None, description="The manufacturing site the notice names, when the match is by site.")
+    relied_on: Optional[ReliedOn] = Field(None, description="The foreign approval the case or licence relies on, when it has one.")
 
 
 class NoticeAssessmentView(Strict):

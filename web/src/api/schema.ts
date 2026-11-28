@@ -6387,6 +6387,23 @@ export interface components {
              */
             local_practice?: boolean;
         };
+        /** ReliedOn */
+        ReliedOn: {
+            /** Regulator */
+            regulator: string;
+            /** Approval Ref */
+            approval_ref: string;
+            /**
+             * Approved On
+             * Format: date
+             */
+            approved_on: string;
+            /**
+             * Verified
+             * @default false
+             */
+            verified?: boolean;
+        };
         /** RepinRequest */
         RepinRequest: {
             /** Pack Version Id */
@@ -7678,6 +7695,23 @@ export interface components {
              * @default null
              */
             rereview_case_id?: string | null;
+            /**
+             * Target Label
+             * @description The medicine of a case or licence, or the site's name. Set when matches are read.
+             * @default null
+             */
+            target_label?: string | null;
+            /**
+             * Site
+             * @description The manufacturing site the notice names, when the match is by site.
+             * @default null
+             */
+            site?: string | null;
+            /**
+             * @description The foreign approval the case or licence relies on, when it has one.
+             * @default null
+             */
+            relied_on?: components["schemas"]["ReliedOn"] | null;
         };
         /** WatchMatchPage */
         WatchMatchPage: {

@@ -92,13 +92,44 @@ async def get_notice(req, ctx):
     n = await NOTICES.require(ctx, req.path.notice_id, "Notice")
     count = (await summaries(ctx, [n])).get(n.id, 0)
     matches = await MATCHES.list(ctx, ROW["watch_match"].notice_id == n.id)
-    return m.NoticeDetail(**{**n.model_dump(), **summary_of(n, count).model_dump(), "matches": matches})
+    return m.NoticeDetail(**{**n.model_dump(), **summary_of(n, count).model_dump(), "matches": await described(ctx, matches)})
 
 
 @op("GET", "/api/v1/watch/matches")
 async def list_matches(req, ctx):
     row = ROW["watch_match"]
-    return await MATCHES.page(ctx, req.query, *([row.status == req.query.status] if req.query.status else []))
+    page = await MATCHES.page(ctx, req.query, *([row.status == req.query.status] if req.query.status else []))
+    return {**page, "items": await described(ctx, page["items"])}
+
+
+SITE_PREFIX = "manufacturing site:"
+
+
+async def described(ctx: Ctx, matches: list[m.WatchMatch]) -> list[m.WatchMatch]:
+    """Names what each match points at: the medicine, the site, and the foreign approval it relies on."""
+    medicines: dict[str, m.Medicine | None] = {}
+
+    async def medicine(medicine_id: str) -> str | None:
+        if medicine_id not in medicines:
+            medicines[medicine_id] = await STORES["medicine"].get(ctx, medicine_id)
+        med = medicines[medicine_id]
+        return " ".join(x for x in (med.name, med.strength, med.form) if x) if med else None
+
+    rb = ROW["reliance_basis"]
+    out = []
+    for x in matches:
+        site = next((b[len(SITE_PREFIX):].strip() for b in x.match_basis if b.lower().startswith(SITE_PREFIX)), None)
+        label, relied = None, None
+        if x.target_type in ("case", "licence") and x.target_id:
+            target = await (CASES if x.target_type == "case" else LICENCES).get(ctx, x.target_id)
+            label = await medicine(target.medicine_id) if target else None
+            basis = next(iter(await RELIANCE.list(ctx, rb.target_type == x.target_type, rb.target_id == x.target_id)), None)
+            if basis:
+                relied = m.ReliedOn(regulator=basis.regulator, approval_ref=basis.approval_ref, approved_on=basis.approved_on, verified=basis.verified)
+        elif x.target_type == "site":
+            label = site or x.target_id
+        out.append(x.model_copy(update={"target_label": label, "site": site, "relied_on": relied}))
+    return out
 
 
 async def _recheck_foreign_status(ctx: Ctx, case_id: str, why: str) -> None:

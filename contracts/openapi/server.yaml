@@ -15415,6 +15415,33 @@ components:
       - product_types
       title: RelianceRule
       type: object
+    ReliedOn:
+      additionalProperties: false
+      properties:
+        regulator:
+          maxLength: 500
+          minLength: 1
+          title: Regulator
+          type: string
+        approval_ref:
+          maxLength: 500
+          minLength: 1
+          title: Approval Ref
+          type: string
+        approved_on:
+          format: date
+          title: Approved On
+          type: string
+        verified:
+          default: false
+          title: Verified
+          type: boolean
+      required:
+      - regulator
+      - approval_ref
+      - approved_on
+      title: ReliedOn
+      type: object
     RepinRequest:
       additionalProperties: false
       properties:
@@ -17838,6 +17865,30 @@ components:
           default: null
           description: The re-review case opened from this match.
           title: Rereview Case Id
+        target_label:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: The medicine of a case or licence, or the site's name. Set when matches are read.
+          title: Target Label
+        site:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: The manufacturing site the notice names, when the match is by site.
+          title: Site
+        relied_on:
+          anyOf:
+          - $ref: '#/components/schemas/ReliedOn'
+          - type: 'null'
+          default: null
+          description: The foreign approval the case or licence relies on, when it has one.
       required:
       - id
       - notice_id
