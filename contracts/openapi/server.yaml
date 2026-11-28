@@ -10175,11 +10175,53 @@ components:
           minLength: 1
           title: Ungoverned
           type: string
+        governed_detail:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: A short line under the governed value, such as "A-01 · in force".
+          title: Governed Detail
+        ungoverned_detail:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Ungoverned Detail
       required:
       - aspect
       - governed
       - ungoverned
       title: ComparisonRow
+      type: object
+    ComparisonVerdict:
+      additionalProperties: false
+      description: The one question the comparison answers, and each run's answer.
+      properties:
+        question:
+          maxLength: 500
+          minLength: 1
+          title: Question
+          type: string
+        governed:
+          maxLength: 500
+          minLength: 1
+          title: Governed
+          type: string
+        ungoverned:
+          maxLength: 500
+          minLength: 1
+          title: Ungoverned
+          type: string
+      required:
+      - question
+      - governed
+      - ungoverned
+      title: ComparisonVerdict
       type: object
     ConfirmRequest:
       additionalProperties: false
@@ -10971,6 +11013,16 @@ components:
           - auditor
           title: View
           type: string
+        description:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: What this person does in the demo now, worked out from the data, such as "Works the case
+            queue · 6 cases".
+          title: Description
       required:
       - person_id
       - display_name
@@ -16556,6 +16608,11 @@ components:
             $ref: '#/components/schemas/ComparisonRow'
           title: Rows
           type: array
+        verdict:
+          anyOf:
+          - $ref: '#/components/schemas/ComparisonVerdict'
+          - type: 'null'
+          default: null
       required:
       - scenario_id
       - governed_simulation_id

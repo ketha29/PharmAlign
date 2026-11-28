@@ -120,6 +120,7 @@ class DemoPerson(Strict):
     person_id: Identifier
     display_name: ShortText
     view: View
+    description: Optional[ShortText] = Field(None, description="What this person does in the demo now, worked out from the data, such as \"Works the case queue · 6 cases\".")
 
 
 class ViewAsRequest(Strict):
@@ -1836,6 +1837,16 @@ class ComparisonRow(Strict):
     aspect: ShortText
     governed: ShortText
     ungoverned: ShortText
+    governed_detail: Optional[ShortText] = Field(None, description="A short line under the governed value, such as \"A-01 · in force\".")
+    ungoverned_detail: Optional[ShortText] = None
+
+
+class ComparisonVerdict(Strict):
+    """The one question the comparison answers, and each run's answer."""
+
+    question: ShortText
+    governed: ShortText
+    ungoverned: ShortText
 
 
 class SimulationComparison(Strict):
@@ -1845,6 +1856,7 @@ class SimulationComparison(Strict):
     governed_simulation_id: Identifier
     ungoverned_simulation_id: Identifier
     rows: list[ComparisonRow]
+    verdict: Optional[ComparisonVerdict] = None
 
 
 # ------------------------------------------------------------ Audit

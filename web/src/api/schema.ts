@@ -3462,6 +3462,29 @@ export interface components {
             governed: string;
             /** Ungoverned */
             ungoverned: string;
+            /**
+             * Governed Detail
+             * @description A short line under the governed value, such as "A-01 · in force".
+             * @default null
+             */
+            governed_detail?: string | null;
+            /**
+             * Ungoverned Detail
+             * @default null
+             */
+            ungoverned_detail?: string | null;
+        };
+        /**
+         * ComparisonVerdict
+         * @description The one question the comparison answers, and each run's answer.
+         */
+        ComparisonVerdict: {
+            /** Question */
+            question: string;
+            /** Governed */
+            governed: string;
+            /** Ungoverned */
+            ungoverned: string;
         };
         /** ConfirmRequest */
         ConfirmRequest: {
@@ -3871,6 +3894,12 @@ export interface components {
              * @enum {string}
              */
             view: "platform_admin" | "process_owner" | "case_officer" | "decision_maker" | "auditor";
+            /**
+             * Description
+             * @description What this person does in the demo now, worked out from the data, such as "Works the case queue · 6 cases".
+             * @default null
+             */
+            description?: string | null;
         };
         /** DemoPersonPage */
         DemoPersonPage: {
@@ -6986,6 +7015,8 @@ export interface components {
             ungoverned_simulation_id: string;
             /** Rows */
             rows: components["schemas"]["ComparisonRow"][];
+            /** @default null */
+            verdict?: components["schemas"]["ComparisonVerdict"] | null;
         };
         /** SimulationCreate */
         SimulationCreate: {
