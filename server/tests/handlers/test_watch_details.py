@@ -25,3 +25,13 @@ async def test_a_match_names_the_medicine_the_site_and_the_approval_relied_on(ht
     assert by_site["site"] == "Example Pharma, Plant 7 (synthetic)" and by_site["target_label"]
     notice = (await http.get("/api/v1/watch/notices/n-490", headers=headers("p-alex"))).json()
     assert all(x["site"] for x in notice["matches"])
+
+
+async def test_a_source_has_a_name_people_can_tell_apart(http):
+    body = {"regulator": "Reference Agency C (synthetic)", "kind": "manual", "check_every_minutes": 1440, "topic": "recalls"}
+    made = await http.post("/api/v1/watch/sources", json=body, headers=headers("p-jordan", **{"Idempotency-Key": "src-name"}))
+    assert made.status_code == 201, made.text
+    assert made.json()["name"] == "Reference Agency C (synthetic) · recalls"
+    named = await http.post("/api/v1/watch/sources", json={**body, "name": "Agency C recalls"}, headers=headers("p-jordan", **{"Idempotency-Key": "src-name-2"}))
+    listed = {s["id"]: s for s in (await http.get("/api/v1/watch/sources", headers=headers("p-jordan"))).json()["items"]}
+    assert listed[named.json()["id"]]["name"] == "Agency C recalls" and all(s["name"] for s in listed.values())

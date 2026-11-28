@@ -1504,6 +1504,8 @@ WatchTarget = Literal["licence", "case", "site", "none"]
 
 class WatchSourceCreate(Strict):
     regulator: ShortText
+    name: Optional[ShortText] = Field(None, description="How people tell sources apart. Empty: the regulator and the topic, such as \"Agency A · recalls\".")
+    topic: Optional[ShortText] = Field(None, description="What this source carries, such as notices or recalls.")
     url: Optional[Annotated[str, Field(max_length=2000)]] = None
     kind: Literal["web_page", "feed", "staged", "manual"]
     check_every_minutes: Annotated[int, Field(ge=1)]

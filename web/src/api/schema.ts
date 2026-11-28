@@ -7729,6 +7729,18 @@ export interface components {
             /** Regulator */
             regulator: string;
             /**
+             * Name
+             * @description How people tell sources apart. Empty: the regulator and the topic, such as "Agency A · recalls".
+             * @default null
+             */
+            name?: string | null;
+            /**
+             * Topic
+             * @description What this source carries, such as notices or recalls.
+             * @default null
+             */
+            topic?: string | null;
+            /**
              * Url
              * @default null
              */
@@ -7778,6 +7790,18 @@ export interface components {
         WatchSourceCreate: {
             /** Regulator */
             regulator: string;
+            /**
+             * Name
+             * @description How people tell sources apart. Empty: the regulator and the topic, such as "Agency A · recalls".
+             * @default null
+             */
+            name?: string | null;
+            /**
+             * Topic
+             * @description What this source carries, such as notices or recalls.
+             * @default null
+             */
+            topic?: string | null;
             /**
              * Url
              * @default null

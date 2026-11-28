@@ -17925,6 +17925,24 @@ components:
           minLength: 1
           title: Regulator
           type: string
+        name:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: 'How people tell sources apart. Empty: the regulator and the topic, such as "Agency A · recalls".'
+          title: Name
+        topic:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: What this source carries, such as notices or recalls.
+          title: Topic
         url:
           anyOf:
           - maxLength: 2000
@@ -18011,6 +18029,24 @@ components:
           minLength: 1
           title: Regulator
           type: string
+        name:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: 'How people tell sources apart. Empty: the regulator and the topic, such as "Agency A · recalls".'
+          title: Name
+        topic:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: What this source carries, such as notices or recalls.
+          title: Topic
         url:
           anyOf:
           - maxLength: 2000

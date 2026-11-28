@@ -39,9 +39,17 @@ def summary_of(n: m.NoticeDetail, count: int) -> m.NoticeSummary:
     )
 
 
+def named(s: m.WatchSource) -> m.WatchSource:
+    """A source with no name of its own is called by its regulator and topic."""
+    if s.name:
+        return s
+    return s.model_copy(update={"name": f"{s.regulator} · {s.topic}" if s.topic else s.regulator})
+
+
 @op("GET", "/api/v1/watch/sources")
 async def list_sources(req, ctx):
-    return await SOURCES.page(ctx, req.query)
+    page = await SOURCES.page(ctx, req.query)
+    return {**page, "items": [named(s) for s in page["items"]]}
 
 
 @op("POST", "/api/v1/watch/sources")
@@ -49,7 +57,7 @@ async def add_source(req, ctx):
     s = m.WatchSource(**req.body.model_dump(), id=ctx.id("src"), health="unchecked", last_success_at=None, last_error=None, items_last_30_days=0)
     SOURCES.add(ctx, s)
     ctx.audit("watch_source_added", "watch_source", s.id, after=s)
-    return s
+    return named(s)
 
 
 @op("POST", "/api/v1/watch/sources/{source_id}/fetch")
