@@ -1299,6 +1299,8 @@ class PromotionCheck(Strict):
     can_promote: bool
     guards: list[GuardResult]
     fingerprint: Fingerprint
+    questions_draft: int = Field(0, description="Questions to the company drafted and not yet sent or closed. Each one is its own failed guard.")
+    questions_sent: int = Field(0, description="Questions sent and not yet closed.")
 
 
 class PromoteRequest(Strict):

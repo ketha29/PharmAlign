@@ -14000,6 +14000,16 @@ components:
           pattern: ^sha256:[0-9a-f]{4,64}$
           title: Fingerprint
           type: string
+        questions_draft:
+          default: 0
+          description: Questions to the company drafted and not yet sent or closed. Each one is its own failed guard.
+          title: Questions Draft
+          type: integer
+        questions_sent:
+          default: 0
+          description: Questions sent and not yet closed.
+          title: Questions Sent
+          type: integer
       required:
       - can_promote
       - guards

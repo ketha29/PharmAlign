@@ -5651,6 +5651,18 @@ export interface components {
             guards: components["schemas"]["GuardResult"][];
             /** Fingerprint */
             fingerprint: string;
+            /**
+             * Questions Draft
+             * @description Questions to the company drafted and not yet sent or closed. Each one is its own failed guard.
+             * @default 0
+             */
+            questions_draft?: number;
+            /**
+             * Questions Sent
+             * @description Questions sent and not yet closed.
+             * @default 0
+             */
+            questions_sent?: number;
         };
         /** Proposal */
         Proposal: {

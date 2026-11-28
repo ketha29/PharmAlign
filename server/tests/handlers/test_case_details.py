@@ -78,3 +78,9 @@ async def test_a_conflict_lists_each_value_with_the_file_and_page_it_came_from(h
     dose = next(c for c in current["conflicts"] if c["fact"] == "leaflet_dose")
     assert len(dose["sides"]) == 2, dose
     assert {s["language"] for s in dose["sides"]} == {"en", "ar"} and all(s["filename"] and s["page"] for s in dose["sides"])
+
+
+async def test_the_promotion_check_counts_draft_and_sent_questions(http):
+    gate = (await http.get("/api/v1/cases/CASE-1042/promotion-check", headers=headers("p-alex"))).json()
+    failing = [g for g in gate["guards"] if g["guard"] == "no_open_questions" and not g["passed"]]
+    assert gate["questions_draft"] + gate["questions_sent"] == len(failing) and gate["questions_draft"] >= 1

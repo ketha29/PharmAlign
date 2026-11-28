@@ -61,7 +61,11 @@ async def proposed_action(ctx, case: m.CaseDetail) -> str:
 async def promotion_check(req, ctx):
     facts = await facts_of(ctx, await get_case(ctx, req.path.case_id))
     guards = rules.promote_guard(facts)
-    return m.PromotionCheck(can_promote=all(g.passed for g in guards), guards=guards, fingerprint=case_package_fingerprint(facts))
+    open_q = [q for q in facts.questions if q.case_id == facts.case_id and q.status != "closed"]
+    return m.PromotionCheck(
+        can_promote=all(g.passed for g in guards), guards=guards, fingerprint=case_package_fingerprint(facts),
+        questions_draft=sum(q.status == "draft" for q in open_q), questions_sent=sum(q.status in ("sent", "answered") for q in open_q),
+    )
 
 
 @op("POST", "/api/v1/cases/{case_id}/promote")
