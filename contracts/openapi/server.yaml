@@ -5934,6 +5934,57 @@ paths:
       - case_officer
       tags:
       - Government proposals
+  /api/v1/proposals/{proposal_id}/read-back:
+    post:
+      summary: Ask the government system what it holds for this proposal
+      operationId: post_api_v1_proposals_proposal_id_read_back
+      description: Reads the record for the proposal's key, without sending anything. An applied or rejected record
+        settles the proposal; nothing found leaves it unknown. It never uses an attempt.
+      parameters:
+      - name: proposal_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: *id017
+        '401':
+          description: Not signed in.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: This view may not do this.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: This proposal is already settled.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      x-allowed-views:
+      - case_officer
+      tags:
+      - Government proposals
   /api/v1/connections:
     get:
       summary: Government connections and their checks
