@@ -299,6 +299,7 @@ class DocumentCreate(Strict):
     update_pattern: UpdatePattern
     sharing_rights: Literal["yes", "no", "unknown"] = "unknown"
     slot_id: Optional[Identifier] = None
+    description: Optional[ShortText] = Field(None, description="One line on what the document covers, shown under its title.")
 
 
 class Document(DocumentCreate):

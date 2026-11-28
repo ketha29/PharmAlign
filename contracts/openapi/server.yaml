@@ -10924,6 +10924,15 @@ components:
           - type: 'null'
           default: null
           title: Slot Id
+        description:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: One line on what the document covers, shown under its title.
+          title: Description
         id:
           maxLength: 128
           minLength: 1
@@ -11043,6 +11052,15 @@ components:
           - type: 'null'
           default: null
           title: Slot Id
+        description:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: One line on what the document covers, shown under its title.
+          title: Description
       required:
       - title
       - issuer
@@ -11136,6 +11154,15 @@ components:
           - type: 'null'
           default: null
           title: Slot Id
+        description:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: One line on what the document covers, shown under its title.
+          title: Description
         id:
           maxLength: 128
           minLength: 1

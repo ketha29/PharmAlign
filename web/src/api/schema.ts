@@ -3898,6 +3898,12 @@ export interface components {
              * @default null
              */
             slot_id?: string | null;
+            /**
+             * Description
+             * @description One line on what the document covers, shown under its title.
+             * @default null
+             */
+            description?: string | null;
             /** Id */
             id: string;
             /**
@@ -3968,6 +3974,12 @@ export interface components {
              * @default null
              */
             slot_id?: string | null;
+            /**
+             * Description
+             * @description One line on what the document covers, shown under its title.
+             * @default null
+             */
+            description?: string | null;
         };
         /** DocumentDetail */
         DocumentDetail: {
@@ -4021,6 +4033,12 @@ export interface components {
              * @default null
              */
             slot_id?: string | null;
+            /**
+             * Description
+             * @description One line on what the document covers, shown under its title.
+             * @default null
+             */
+            description?: string | null;
             /** Id */
             id: string;
             /**
