@@ -3996,6 +3996,12 @@ export interface components {
             language: string;
             /** Suspect Pages */
             suspect_pages?: number[];
+            /**
+             * File Hash
+             * @description sha256 of the file as received. Null when the sender gave none.
+             * @default null
+             */
+            file_hash?: string | null;
         };
         /** DossierDocumentPage */
         DossierDocumentPage: {
@@ -4840,6 +4846,12 @@ export interface components {
              * @default null
              */
             module_hint?: string | null;
+            /**
+             * File Hash
+             * @description sha256 of the file as received, from whoever stored it.
+             * @default null
+             */
+            file_hash?: string | null;
         };
         /**
          * NoSource

@@ -61,7 +61,7 @@ async def open_case(req, ctx):
     await ctx.db.flush()
     for i, d in enumerate(b.documents, start=1):
         DOCUMENTS.add(ctx, m.DossierDocument(
-            id=f"d-{case_id[5:]}-{i:02d}", case_id=case_id, version="v1", sequence=1, filename=d.filename, module=d.module_hint, pages=10, language=d.language, suspect_pages=[],
+            id=f"d-{case_id[5:]}-{i:02d}", case_id=case_id, version="v1", sequence=1, filename=d.filename, module=d.module_hint, pages=10, language=d.language, suspect_pages=[], file_hash=d.file_hash,
         ))
     ctx.timeline(case_id, "case_opened", "Case opened.", {"type": "system", "id": "intake"})
     ctx.audit("case_opened", "case", case_id, case_id, after=detail, actor_type="connector", actor_id="portal")
@@ -105,7 +105,7 @@ async def receive_sequence(req, ctx):
         doc_id = f"d-{case.id[5:]}-s{number}-{i}"
         doc_ids.append(doc_id)
         DOCUMENTS.add(ctx, m.DossierDocument(
-            id=doc_id, case_id=case.id, version="v1", sequence=number, filename=d.filename, module=d.module_hint, pages=8, language=d.language, suspect_pages=[],
+            id=doc_id, case_id=case.id, version="v1", sequence=number, filename=d.filename, module=d.module_hint, pages=8, language=d.language, suspect_pages=[], file_hash=d.file_hash,
         ))
     await CASES.save(ctx, case.model_copy(update={"sequence": number}))
     await ctx.db.flush()

@@ -884,6 +884,7 @@ class NewDossierDocument(Strict):
     blob_ref: Identifier = Field(description="File already stored. Comes from the connector or simulation.")
     language: Language
     module_hint: Optional[ShortText] = None
+    file_hash: Optional[Fingerprint] = Field(None, description="sha256 of the file as received, from whoever stored it.")
 
 
 class CaseCreate(Strict):
@@ -958,6 +959,7 @@ class DossierDocument(Strict):
     pages: Optional[int] = None
     language: Language
     suspect_pages: list[int] = Field(default_factory=list)
+    file_hash: Optional[Fingerprint] = Field(None, description="sha256 of the file as received. Null when the sender gave none.")
 
 
 class DossierPage(Strict):

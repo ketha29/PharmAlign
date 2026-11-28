@@ -11040,6 +11040,14 @@ components:
             type: integer
           title: Suspect Pages
           type: array
+        file_hash:
+          anyOf:
+          - pattern: ^sha256:[0-9a-f]{4,64}$
+            type: string
+          - type: 'null'
+          default: null
+          description: sha256 of the file as received. Null when the sender gave none.
+          title: File Hash
       required:
       - id
       - case_id
@@ -12516,6 +12524,14 @@ components:
           - type: 'null'
           default: null
           title: Module Hint
+        file_hash:
+          anyOf:
+          - pattern: ^sha256:[0-9a-f]{4,64}$
+            type: string
+          - type: 'null'
+          default: null
+          description: sha256 of the file as received, from whoever stored it.
+          title: File Hash
       required:
       - filename
       - blob_ref
