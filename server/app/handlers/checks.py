@@ -3,6 +3,7 @@ A person's act re-opens the pipeline, which asks the Coordinator for a new brief
 from pharmalign_contracts.server import models as m
 
 from ..domain.fingerprints import locale_sort_key
+from ..evidence import anchors_of, sources_for
 from ..domain.guards import confirm_guards, waive_guards
 from ..ops import op
 from ..paging import paginate
@@ -48,7 +49,8 @@ async def list_checks(req, ctx):
 
 @op("GET", "/api/v1/check-results/{check_result_id}")
 async def get_check(req, ctx):
-    return await _check(ctx, req.path.check_result_id)
+    d = await _check(ctx, req.path.check_result_id)
+    return d.model_copy(update={"evidence_sources": await sources_for(ctx, anchors_of(d))})
 
 
 @op("GET", "/api/v1/check-results/{check_result_id}/trace")

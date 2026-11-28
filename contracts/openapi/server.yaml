@@ -9264,6 +9264,13 @@ components:
           - type: 'null'
           default: null
           title: Evidence Opened At
+        evidence_sources:
+          description: The file, page and language of each dossier anchor quoted on this check. Library anchors
+            are not listed.
+          items:
+            $ref: '#/components/schemas/EvidenceSource'
+          title: Evidence Sources
+          type: array
       required:
       - id
       - check_id
@@ -11170,6 +11177,54 @@ components:
       - anchor
       - quote
       title: Evidence
+      type: object
+    EvidenceSource:
+      additionalProperties: false
+      description: 'Where a dossier quote sits: the file, its page and its language. Worked out from the quote''s
+        anchor.'
+      properties:
+        anchor:
+          maxLength: 128
+          minLength: 1
+          title: Anchor
+          type: string
+        document_id:
+          maxLength: 128
+          minLength: 1
+          title: Document Id
+          type: string
+        filename:
+          maxLength: 500
+          minLength: 1
+          title: Filename
+          type: string
+        module:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Module
+        page:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          default: null
+          title: Page
+        language:
+          examples:
+          - en
+          - ar
+          pattern: ^[a-z]{2}(-[A-Z]{2})?$
+          title: Language
+          type: string
+      required:
+      - anchor
+      - document_id
+      - filename
+      - language
+      title: EvidenceSource
       type: object
     FactKey:
       additionalProperties: false

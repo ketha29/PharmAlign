@@ -1057,6 +1057,17 @@ class ConfirmationView(Strict):
     valid: bool
 
 
+class EvidenceSource(Strict):
+    """Where a dossier quote sits: the file, its page and its language. Worked out from the quote's anchor."""
+
+    anchor: Identifier
+    document_id: Identifier
+    filename: ShortText
+    module: Optional[ShortText] = None
+    page: Optional[int] = None
+    language: Language
+
+
 class CheckDetail(CheckResult):
     question: str
     source: Optional[SourceRef] = None
@@ -1075,6 +1086,10 @@ class CheckDetail(CheckResult):
     open_threads: int = 0
     fingerprint: Fingerprint = Field(description="Send this back when confirming or waiving.")
     evidence_opened_at: Optional[Timestamp] = None
+    evidence_sources: list[EvidenceSource] = Field(
+        default_factory=list,
+        description="The file, page and language of each dossier anchor quoted on this check. Library anchors are not listed.",
+    )
 
 
 class GateDecisionView(Strict):

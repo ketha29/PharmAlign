@@ -3057,6 +3057,11 @@ export interface components {
              * @default null
              */
             evidence_opened_at?: string | null;
+            /**
+             * Evidence Sources
+             * @description The file, page and language of each dossier anchor quoted on this check. Library anchors are not listed.
+             */
+            evidence_sources?: components["schemas"]["EvidenceSource"][];
         };
         /** CheckResult */
         CheckResult: {
@@ -4073,6 +4078,34 @@ export interface components {
             anchor: string;
             /** Quote */
             quote: string;
+        };
+        /**
+         * EvidenceSource
+         * @description Where a dossier quote sits: the file, its page and its language. Worked out from the quote's anchor.
+         */
+        EvidenceSource: {
+            /** Anchor */
+            anchor: string;
+            /** Document Id */
+            document_id: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Module
+             * @default null
+             */
+            module?: string | null;
+            /**
+             * Page
+             * @default null
+             */
+            page?: number | null;
+            /**
+             * Language
+             * @example en
+             * @example ar
+             */
+            language: string;
         };
         /**
          * FactKey
