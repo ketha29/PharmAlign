@@ -71,3 +71,10 @@ async def test_the_queue_says_where_each_case_is_and_what_the_ai_recommends(http
         if c["status"] == "in_review":
             gate = (await http.get(f"/api/v1/cases/{c['id']}/promotion-check", headers=headers("p-alex"))).json()
             assert (c["stage"] == "ready_to_decide") == gate["can_promote"], c["id"]
+
+
+async def test_a_conflict_lists_each_value_with_the_file_and_page_it_came_from(http):
+    current = next(r for r in (await http.get("/api/v1/cases/CASE-1042/recommendations", headers=headers("p-alex"))).json()["items"] if r["is_current"])
+    dose = next(c for c in current["conflicts"] if c["fact"] == "leaflet_dose")
+    assert len(dose["sides"]) == 2, dose
+    assert {s["language"] for s in dose["sides"]} == {"en", "ar"} and all(s["filename"] and s["page"] for s in dose["sides"])

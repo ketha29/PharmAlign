@@ -4,6 +4,7 @@ from pharmalign_contracts.server import models as m
 
 from ..domain.fingerprints import locale_sort_key
 from ..evidence import anchors_of, sources_for
+from ..pipeline.citations import normalise
 from ..domain.guards import confirm_guards, waive_guards
 from ..ops import op
 from ..paging import paginate
@@ -135,7 +136,38 @@ async def list_facts(req, ctx):
 async def list_recommendations(req, ctx):
     await get_case(ctx, req.path.case_id)
     row = ROW["recommendation_version"]
-    return await RECOMMENDATIONS.page(ctx, req.query, row.case_id == req.path.case_id, order_by=row.version.desc())
+    page = await RECOMMENDATIONS.page(ctx, req.query, row.case_id == req.path.case_id, order_by=row.version.desc())
+    if not any(r.conflicts for r in page["items"]):
+        return page
+    crow = ROW["check_result"]
+    checks = await CHECKS.list(ctx, crow.case_id == req.path.case_id, crow.is_current.is_(True))
+    facts = await FACTS.list(ctx, ROW["fact"].case_id == req.path.case_id)
+    return {**page, "items": [r.model_copy(update={"conflicts": [await _with_sides(ctx, c, checks, facts) for c in r.conflicts]}) for r in page["items"]]}
+
+
+async def _with_sides(ctx, conflict: m.ConflictView, checks: list[m.CheckDetail], facts: list) -> m.ConflictView:
+    """Each differing value of a conflict, with where it was quoted: from the linked checks' extractions, then from the case's
+    facts for the same key (or a per-language key such as `leaflet_dose_ar`). One side per distinct value."""
+    sides: list[m.ConflictSide] = []
+    seen: set[str] = set()
+    found = [(c.check_id, f) for c in checks if c.check_id in conflict.check_ids for f in c.extracted]
+    owner = conflict.check_ids[0] if conflict.check_ids else "case"
+    found += [(owner, f) for f in facts if f.key == conflict.fact or f.key.startswith(conflict.fact + "_")]
+    for check_id, f in found:
+        if not (f.key == conflict.fact or f.key.startswith(conflict.fact + "_")) or f.status != "found" or not f.value:
+            continue
+        key = normalise(str(f.number if f.number is not None else f.value))
+        if key in seen:
+            continue
+        seen.add(key)
+        anchor = f.evidence[0].anchor if f.evidence else None
+        where = next(iter(await sources_for(ctx, [anchor])), None) if anchor else None
+        sides.append(m.ConflictSide(
+            value=f.value, number=f.number, unit=f.unit, check_id=check_id, anchor=anchor,
+            document_id=where.document_id if where else None, filename=where.filename if where else None,
+            page=where.page if where else None, language=where.language if where else None,
+        ))
+    return conflict.model_copy(update={"sides": sides})
 
 
 @op("GET", "/api/v1/spot-checks")

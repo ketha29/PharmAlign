@@ -1152,10 +1152,27 @@ class RecheckRequest(Strict):
         return self
 
 
+class ConflictSide(Strict):
+    """One of the differing values, with where it was read."""
+
+    value: ShortText
+    number: Optional[float] = None
+    unit: Optional[Annotated[str, Field(max_length=32)]] = None
+    check_id: Identifier = Field(description="The check whose extraction found it.")
+    anchor: Optional[Identifier] = None
+    document_id: Optional[Identifier] = None
+    filename: Optional[ShortText] = None
+    page: Optional[int] = None
+    language: Optional[Language] = None
+
+
 class ConflictView(Strict):
     fact: Slug
     values: list[ShortText]
     check_ids: list[Identifier]
+    sides: list[ConflictSide] = Field(
+        default_factory=list, description="Each differing value with its number, unit and the file, page and language it was quoted from. Filled when the recommendations are read.",
+    )
 
 
 class RecommendationVersion(Strict):

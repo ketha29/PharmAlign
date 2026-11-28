@@ -3401,6 +3401,54 @@ export interface components {
              */
             next_cursor?: string | null;
         };
+        /**
+         * ConflictSide
+         * @description One of the differing values, with where it was read.
+         */
+        ConflictSide: {
+            /** Value */
+            value: string;
+            /**
+             * Number
+             * @default null
+             */
+            number?: number | null;
+            /**
+             * Unit
+             * @default null
+             */
+            unit?: string | null;
+            /**
+             * Check Id
+             * @description The check whose extraction found it.
+             */
+            check_id: string;
+            /**
+             * Anchor
+             * @default null
+             */
+            anchor?: string | null;
+            /**
+             * Document Id
+             * @default null
+             */
+            document_id?: string | null;
+            /**
+             * Filename
+             * @default null
+             */
+            filename?: string | null;
+            /**
+             * Page
+             * @default null
+             */
+            page?: number | null;
+            /**
+             * Language
+             * @default null
+             */
+            language?: string | null;
+        };
         /** ConflictView */
         ConflictView: {
             /** Fact */
@@ -3409,6 +3457,11 @@ export interface components {
             values: string[];
             /** Check Ids */
             check_ids: string[];
+            /**
+             * Sides
+             * @description Each differing value with its number, unit and the file, page and language it was quoted from. Filled when the recommendations are read.
+             */
+            sides?: components["schemas"]["ConflictSide"][];
         };
         /** ConformanceResult */
         ConformanceResult: {

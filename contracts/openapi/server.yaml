@@ -9941,6 +9941,79 @@ components:
       - items
       title: ConflictPage
       type: object
+    ConflictSide:
+      additionalProperties: false
+      description: One of the differing values, with where it was read.
+      properties:
+        value:
+          maxLength: 500
+          minLength: 1
+          title: Value
+          type: string
+        number:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          title: Number
+        unit:
+          anyOf:
+          - maxLength: 32
+            type: string
+          - type: 'null'
+          default: null
+          title: Unit
+        check_id:
+          description: The check whose extraction found it.
+          maxLength: 128
+          minLength: 1
+          title: Check Id
+          type: string
+        anchor:
+          anyOf:
+          - maxLength: 128
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Anchor
+        document_id:
+          anyOf:
+          - maxLength: 128
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Document Id
+        filename:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Filename
+        page:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          default: null
+          title: Page
+        language:
+          anyOf:
+          - examples:
+            - en
+            - ar
+            pattern: ^[a-z]{2}(-[A-Z]{2})?$
+            type: string
+          - type: 'null'
+          default: null
+          title: Language
+      required:
+      - value
+      - check_id
+      title: ConflictSide
+      type: object
     ConflictView:
       additionalProperties: false
       properties:
@@ -9961,6 +10034,13 @@ components:
             minLength: 1
             type: string
           title: Check Ids
+          type: array
+        sides:
+          description: Each differing value with its number, unit and the file, page and language it was quoted
+            from. Filled when the recommendations are read.
+          items:
+            $ref: '#/components/schemas/ConflictSide'
+          title: Sides
           type: array
       required:
       - fact
