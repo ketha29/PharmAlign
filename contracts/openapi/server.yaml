@@ -1757,6 +1757,98 @@ paths:
       - process_owner
       tags:
       - Document library
+  /api/v1/workspaces/{workspace_id}/library-rows:
+    get:
+      summary: The library as list rows, with this country's status
+      operationId: get_api_v1_workspaces_workspace_id_library_rows
+      description: 'One row per document this country can see: the latest version''s review and quality status and
+        this country''s legal status. `legal_status=undecided` lists documents with no decision. `q` matches id,
+        title or issuer.'
+      parameters:
+      - name: workspace_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: legal_status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: shelf
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - shared
+          - country
+      - name: review_status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+        description: From `next_cursor`.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: Page size, up to 200.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryRowPage'
+        '401':
+          description: Not signed in.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: This view may not do this.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: The request breaks the contract.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      x-allowed-views:
+      - platform_admin
+      - process_owner
+      - case_officer
+      - decision_maker
+      - auditor
+      tags:
+      - Document library
   /api/v1/workspaces/{workspace_id}/recently-cited:
     get:
       summary: Library documents agents cited most recently
@@ -12726,6 +12818,163 @@ components:
       - filters_applied
       - hits
       title: KbSearchResponse
+      type: object
+    LibraryRow:
+      additionalProperties: false
+      description: 'One document as a list row: its latest version and this country''s decision on it, in one read.'
+      properties:
+        document_id:
+          description: Also the document's reference code, such as A-01.
+          maxLength: 128
+          minLength: 1
+          title: Document Id
+          type: string
+        title:
+          maxLength: 500
+          minLength: 1
+          title: Title
+          type: string
+        description:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Description
+        issuer:
+          maxLength: 500
+          minLength: 1
+          title: Issuer
+          type: string
+        shelf:
+          enum:
+          - shared
+          - country
+          title: Shelf
+          type: string
+        doc_type:
+          pattern: ^[a-z][a-z0-9_-]{0,63}$
+          title: Doc Type
+          type: string
+        language:
+          examples:
+          - en
+          - ar
+          pattern: ^[a-z]{2}(-[A-Z]{2})?$
+          title: Language
+          type: string
+        version_id:
+          anyOf:
+          - maxLength: 128
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Version Id
+        version_label:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Version Label
+        review_status:
+          anyOf:
+          - enum:
+            - unreviewed
+            - approved
+            - approved_with_notes
+            - rejected
+            - needs_update
+            type: string
+          - type: 'null'
+          default: null
+          title: Review Status
+        quality_status:
+          anyOf:
+          - enum:
+            - pass
+            - attention
+            - fail
+            type: string
+          - type: 'null'
+          default: null
+          title: Quality Status
+        held:
+          default: false
+          title: Held
+          type: boolean
+        updated_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          description: When the latest version was added.
+          title: Updated At
+        legal_status:
+          anyOf:
+          - enum:
+            - in_force
+            - draft
+            - superseded
+            - review_needed
+            - not_applicable
+            type: string
+          - type: 'null'
+          default: null
+          description: 'This country''s decision. Empty: not decided yet.'
+          title: Legal Status
+        authority_level:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          default: null
+          title: Authority Level
+        in_force_until:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          description: 'When it stopped applying here: the "replaced on" date.'
+          title: In Force Until
+        next_check_on:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Next Check On
+      required:
+      - document_id
+      - title
+      - issuer
+      - shelf
+      - doc_type
+      - language
+      title: LibraryRow
+      type: object
+    LibraryRowPage:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/LibraryRow'
+          title: Items
+          type: array
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          description: Pass as `cursor` for the next page. Null on the last page.
+          title: Next Cursor
+      required:
+      - items
+      title: LibraryRowPage
       type: object
     Licence:
       additionalProperties: false

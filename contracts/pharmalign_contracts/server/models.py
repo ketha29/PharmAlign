@@ -309,6 +309,28 @@ class Document(DocumentCreate):
     next_check_on: Optional[date] = None
 
 
+class LibraryRow(Strict):
+    """One document as a list row: its latest version and this country's decision on it, in one read."""
+
+    document_id: Identifier = Field(description="Also the document's reference code, such as A-01.")
+    title: ShortText
+    description: Optional[ShortText] = None
+    issuer: ShortText
+    shelf: Shelf
+    doc_type: Slug
+    language: Language
+    version_id: Optional[Identifier] = None
+    version_label: Optional[ShortText] = None
+    review_status: Optional[DocReview] = None
+    quality_status: Optional[Literal["pass", "attention", "fail"]] = None
+    held: bool = False
+    updated_at: Optional[Timestamp] = Field(None, description="When the latest version was added.")
+    legal_status: Optional[LegalStatus] = Field(None, description="This country's decision. Empty: not decided yet.")
+    authority_level: Optional[int] = None
+    in_force_until: Optional[date] = Field(None, description="When it stopped applying here: the \"replaced on\" date.")
+    next_check_on: Optional[date] = None
+
+
 class RecentlyCited(Strict):
     """A library document agents cited in this country's checks: how often, and when last."""
 

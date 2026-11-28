@@ -484,6 +484,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/library-rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The library as list rows, with this country's status
+         * @description One row per document this country can see: the latest version's review and quality status and this country's legal status. `legal_status=undecided` lists documents with no decision. `q` matches id, title or issuer.
+         */
+        get: operations["get_api_v1_workspaces_workspace_id_library_rows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/recently-cited": {
         parameters: {
             query?: never;
@@ -4928,6 +4948,103 @@ export interface components {
             searches_tried?: components["schemas"]["SearchTried"][];
             /** Hits */
             hits: components["schemas"]["KbHit"][];
+        };
+        /**
+         * LibraryRow
+         * @description One document as a list row: its latest version and this country's decision on it, in one read.
+         */
+        LibraryRow: {
+            /**
+             * Document Id
+             * @description Also the document's reference code, such as A-01.
+             */
+            document_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Description
+             * @default null
+             */
+            description?: string | null;
+            /** Issuer */
+            issuer: string;
+            /**
+             * Shelf
+             * @enum {string}
+             */
+            shelf: "shared" | "country";
+            /** Doc Type */
+            doc_type: string;
+            /**
+             * Language
+             * @example en
+             * @example ar
+             */
+            language: string;
+            /**
+             * Version Id
+             * @default null
+             */
+            version_id?: string | null;
+            /**
+             * Version Label
+             * @default null
+             */
+            version_label?: string | null;
+            /**
+             * Review Status
+             * @default null
+             */
+            review_status?: ("unreviewed" | "approved" | "approved_with_notes" | "rejected" | "needs_update") | null;
+            /**
+             * Quality Status
+             * @default null
+             */
+            quality_status?: ("pass" | "attention" | "fail") | null;
+            /**
+             * Held
+             * @default false
+             */
+            held?: boolean;
+            /**
+             * Updated At
+             * @description When the latest version was added.
+             * @default null
+             */
+            updated_at?: string | null;
+            /**
+             * Legal Status
+             * @description This country's decision. Empty: not decided yet.
+             * @default null
+             */
+            legal_status?: ("in_force" | "draft" | "superseded" | "review_needed" | "not_applicable") | null;
+            /**
+             * Authority Level
+             * @default null
+             */
+            authority_level?: number | null;
+            /**
+             * In Force Until
+             * @description When it stopped applying here: the "replaced on" date.
+             * @default null
+             */
+            in_force_until?: string | null;
+            /**
+             * Next Check On
+             * @default null
+             */
+            next_check_on?: string | null;
+        };
+        /** LibraryRowPage */
+        LibraryRowPage: {
+            /** Items */
+            items: components["schemas"]["LibraryRow"][];
+            /**
+             * Next Cursor
+             * @description Pass as `cursor` for the next page. Null on the last page.
+             * @default null
+             */
+            next_cursor?: string | null;
         };
         /**
          * Licence
@@ -9591,6 +9708,73 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["GuardProblem"];
+                };
+            };
+            /** @description The request breaks the contract. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_api_v1_workspaces_workspace_id_library_rows: {
+        parameters: {
+            query?: {
+                legal_status?: string;
+                shelf?: "shared" | "country";
+                review_status?: string;
+                q?: string;
+                /** @description From `next_cursor`. */
+                cursor?: string;
+                /** @description Page size, up to 200. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryRowPage"];
+                };
+            };
+            /** @description Not signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description This view may not do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description The request breaks the contract. */

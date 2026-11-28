@@ -284,6 +284,41 @@ async def set_adoption(req, ctx):
     return a
 
 
+@op("GET", "/api/v1/workspaces/{workspace_id}/library-rows")
+async def library_rows(req, ctx):
+    """The library in one read, so a list need not join documents, versions and adoptions itself."""
+    wctx = await reach(ctx, req.path.workspace_id)
+    q = req.query
+    row = ROW["document"]
+    where = [c for c in (
+        None if ctx.view == "platform_admin" else or_(row.shelf == "shared", row.country == await country_of(wctx)),
+        row.shelf == q.shelf if q.shelf else None,
+    ) if c is not None]
+    docs = await STORES["document"].list(wctx, *where)
+    versions = {v.id: v for v in await STORES["document_version"].list(wctx, ROW["document_version"].id.in_([d.latest_version_id for d in docs if d.latest_version_id]))}
+    adoptions = {a.document_version_id: a for a in await STORES["tenant_document_adoption"].list(wctx)}
+    needle = (q.q or "").casefold().strip()
+    out = []
+    for d in sorted(docs, key=lambda d: d.id):
+        v = versions.get(d.latest_version_id) if d.latest_version_id else None
+        a = adoptions.get(d.latest_version_id) if d.latest_version_id else None
+        r = m.LibraryRow(
+            document_id=d.id, title=d.title, description=d.description, issuer=d.issuer, shelf=d.shelf, doc_type=d.doc_type, language=d.language,
+            version_id=v.id if v else None, version_label=v.version_label if v else None, review_status=v.review_status if v else None,
+            quality_status=v.quality_status if v else None, held=v.held if v else False, updated_at=v.added_at if v else None,
+            legal_status=a.legal_status if a else None, authority_level=a.authority_level if a else None,
+            in_force_until=a.in_force_until if a else None, next_check_on=d.next_check_on,
+        )
+        if q.legal_status and (r.legal_status or "undecided") != q.legal_status:
+            continue
+        if q.review_status and r.review_status != q.review_status:
+            continue
+        if needle and needle not in f"{d.id} {d.title} {d.issuer}".casefold():
+            continue
+        out.append(r)
+    return paginate(out, with_limit(q, 200))
+
+
 @op("GET", "/api/v1/workspaces/{workspace_id}/recently-cited")
 async def recently_cited(req, ctx):
     """Which library documents the checks rely on now. A check counts once per document, at its last update."""

@@ -22,3 +22,15 @@ async def test_recently_cited_lists_library_documents_the_checks_rely_on_latest_
     assert [r["last_cited_at"] for r in rows] == sorted((r["last_cited_at"] for r in rows), reverse=True)
     assert not any(r["document_id"].startswith("d-") for r in rows)  # dossier files are not library documents
     assert len((await http.get("/api/v1/workspaces/ws-ae/recently-cited", headers=headers("p-alex"))).json()["items"]) <= 10
+
+
+async def test_library_rows_join_the_latest_version_and_this_countrys_status(http):
+    rows = (await http.get("/api/v1/workspaces/ws-ae/library-rows?limit=500", headers=headers("p-sam"))).json()["items"]
+    docs = (await http.get("/api/v1/documents?limit=500", headers=headers("p-sam"))).json()["items"]
+    assert {r["document_id"] for r in rows} == {d["id"] for d in docs}
+    law = next(r for r in rows if r["document_id"] == "A-01")
+    assert law["legal_status"] == "in_force" and law["review_status"] and law["version_id"] == "A-01-v1" and law["updated_at"]
+    in_force = (await http.get("/api/v1/workspaces/ws-ae/library-rows?legal_status=in_force&limit=500", headers=headers("p-sam"))).json()["items"]
+    assert in_force and all(r["legal_status"] == "in_force" for r in in_force)
+    found = (await http.get("/api/v1/workspaces/ws-ae/library-rows?q=decree-law", headers=headers("p-sam"))).json()["items"]
+    assert "A-01" in {r["document_id"] for r in found}
