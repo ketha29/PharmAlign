@@ -16267,6 +16267,31 @@ components:
           - type: 'null'
           default: null
           title: Note
+        completed_by:
+          anyOf:
+          - maxLength: 128
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Completed By
+        completed_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Completed At
+        evidence_files:
+          default: 0
+          description: Dossier files the check quotes. Set on the list.
+          title: Evidence Files
+          type: integer
+        case_files:
+          default: 0
+          description: Dossier files in the case, so a scan can say "11 of 11 files". Set on the list.
+          title: Case Files
+          type: integer
       required:
       - id
       - case_id

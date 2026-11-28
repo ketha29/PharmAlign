@@ -1197,6 +1197,10 @@ class SpotCheck(Strict):
     assigned_to: Optional[Identifier] = None
     status: Literal["open", "agree", "disagree"]
     note: Optional[Reason] = None
+    completed_by: Optional[Identifier] = None
+    completed_at: Optional[Timestamp] = None
+    evidence_files: int = Field(0, description="Dossier files the check quotes. Set on the list.")
+    case_files: int = Field(0, description="Dossier files in the case, so a scan can say \"11 of 11 files\". Set on the list.")
 
 
 class SpotCheckComplete(Strict):

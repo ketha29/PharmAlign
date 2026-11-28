@@ -178,7 +178,15 @@ async def list_spot_checks(req, ctx):
         where.append(row.assigned_to == ctx.person_id)
     if req.query.status:
         where.append(row.status == req.query.status)
-    return await SPOT_CHECKS.page(ctx, req.query, *where)
+    page = await SPOT_CHECKS.page(ctx, req.query, *where)
+    return {**page, "items": [await _with_files(ctx, sc) for sc in page["items"]]}
+
+
+async def _with_files(ctx, sc: m.SpotCheck) -> m.SpotCheck:
+    check = await CHECKS.get(ctx, sc.check_result_id)
+    cited = {s.document_id for s in await sources_for(ctx, anchors_of(check))} if check else set()
+    docs = await STORES["dossier_document"].list(ctx, ROW["dossier_document"].case_id == sc.case_id)
+    return sc.model_copy(update={"evidence_files": len(cited), "case_files": len(docs)})
 
 
 @op("POST", "/api/v1/spot-checks/{spot_check_id}/complete")
@@ -188,7 +196,7 @@ async def complete_spot_check(req, ctx):
         guard("assigned_to_you", sc.assigned_to == ctx.person_id, "This spot check is assigned to someone else."),
         guard("still_open", sc.status == "open", f"Already completed: {sc.status}."),
     ], "Spot check refused")
-    done = await SPOT_CHECKS.save(ctx, sc.model_copy(update={"status": req.body.status, "note": req.body.note}))
+    done = await SPOT_CHECKS.save(ctx, sc.model_copy(update={"status": req.body.status, "note": req.body.note, "completed_by": ctx.person_id, "completed_at": ctx.now()}))
     ctx.audit("spot_check_completed", "spot_check", sc.id, sc.case_id, before=sc, after=done, reason=done.note)
     if done.status == "disagree":
         for person_id in await people_in_view(ctx, "process_owner"):

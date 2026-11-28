@@ -95,3 +95,13 @@ async def test_the_signing_package_names_the_promoter_each_waived_check_and_each
     assert status["sources_healthy"] == (status["unhealthy_sources"] == [])
     for s in status["unhealthy_sources"]:
         assert s["regulator"] in status["warning"]
+
+
+async def test_a_spot_check_records_who_completed_it_and_when_and_counts_the_files(http):
+    mine = (await http.get("/api/v1/spot-checks?status=open", headers=headers("p-alex"))).json()["items"]
+    assert mine, "the seed has an open spot check for Alex"
+    sc = mine[0]
+    assert sc["case_files"] >= sc["evidence_files"] and sc["case_files"] > 0
+    done = await http.post(f"/api/v1/spot-checks/{sc['id']}/complete", json={"status": "agree"}, headers=headers("p-alex"))
+    assert done.status_code == 200, done.text
+    assert done.json()["completed_by"] == "p-alex" and done.json()["completed_at"]

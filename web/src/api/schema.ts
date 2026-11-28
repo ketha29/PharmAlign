@@ -6859,6 +6859,28 @@ export interface components {
              * @default null
              */
             note?: string | null;
+            /**
+             * Completed By
+             * @default null
+             */
+            completed_by?: string | null;
+            /**
+             * Completed At
+             * @default null
+             */
+            completed_at?: string | null;
+            /**
+             * Evidence Files
+             * @description Dossier files the check quotes. Set on the list.
+             * @default 0
+             */
+            evidence_files?: number;
+            /**
+             * Case Files
+             * @description Dossier files in the case, so a scan can say "11 of 11 files". Set on the list.
+             * @default 0
+             */
+            case_files?: number;
         };
         /** SpotCheckComplete */
         SpotCheckComplete: {
