@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: PharmAlign Server API
-  version: 1.6.0
+  version: 1.7.0
   description: 'The API behind the PharmAlign web UI. The server owns all state. Agents read and reason, and a named
     person makes every decision.
 
