@@ -1544,6 +1544,10 @@ class NoticeSummary(Strict):
     severity: Slug = Field(description="Set first by code. An explanation can raise it, never lower it.")
     match_count: int
     unmatched: bool
+    review_state: Optional[Literal["review", "rereview_opened", "dismissed", "no_match"]] = Field(
+        None, description="What people did with its matches: `review` while any is open, then `rereview_opened` if any opened a re-review, else `dismissed`. Set on the notice list.",
+    )
+    open_matches: int = Field(0, description="Matches still waiting for a person. Set on the notice list.")
 
 
 class NoticeRevision(Strict):

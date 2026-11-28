@@ -13468,6 +13468,24 @@ components:
         unmatched:
           title: Unmatched
           type: boolean
+        review_state:
+          anyOf:
+          - enum:
+            - review
+            - rereview_opened
+            - dismissed
+            - no_match
+            type: string
+          - type: 'null'
+          default: null
+          description: 'What people did with its matches: `review` while any is open, then `rereview_opened` if
+            any opened a re-review, else `dismissed`. Set on the notice list.'
+          title: Review State
+        open_matches:
+          default: 0
+          description: Matches still waiting for a person. Set on the notice list.
+          title: Open Matches
+          type: integer
         revisions:
           items:
             $ref: '#/components/schemas/NoticeRevision'
@@ -13606,6 +13624,24 @@ components:
         unmatched:
           title: Unmatched
           type: boolean
+        review_state:
+          anyOf:
+          - enum:
+            - review
+            - rereview_opened
+            - dismissed
+            - no_match
+            type: string
+          - type: 'null'
+          default: null
+          description: 'What people did with its matches: `review` while any is open, then `rereview_opened` if
+            any opened a re-review, else `dismissed`. Set on the notice list.'
+          title: Review State
+        open_matches:
+          default: 0
+          description: Matches still waiting for a person. Set on the notice list.
+          title: Open Matches
+          type: integer
       required:
       - id
       - regulator

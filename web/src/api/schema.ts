@@ -5317,6 +5317,18 @@ export interface components {
             match_count: number;
             /** Unmatched */
             unmatched: boolean;
+            /**
+             * Review State
+             * @description What people did with its matches: `review` while any is open, then `rereview_opened` if any opened a re-review, else `dismissed`. Set on the notice list.
+             * @default null
+             */
+            review_state?: ("review" | "rereview_opened" | "dismissed" | "no_match") | null;
+            /**
+             * Open Matches
+             * @description Matches still waiting for a person. Set on the notice list.
+             * @default 0
+             */
+            open_matches?: number;
             /** Revisions */
             revisions: components["schemas"]["NoticeRevision"][];
             /** Matches */
@@ -5400,6 +5412,18 @@ export interface components {
             match_count: number;
             /** Unmatched */
             unmatched: boolean;
+            /**
+             * Review State
+             * @description What people did with its matches: `review` while any is open, then `rereview_opened` if any opened a re-review, else `dismissed`. Set on the notice list.
+             * @default null
+             */
+            review_state?: ("review" | "rereview_opened" | "dismissed" | "no_match") | null;
+            /**
+             * Open Matches
+             * @description Matches still waiting for a person. Set on the notice list.
+             * @default 0
+             */
+            open_matches?: number;
         };
         /** NoticeSummaryPage */
         NoticeSummaryPage: {

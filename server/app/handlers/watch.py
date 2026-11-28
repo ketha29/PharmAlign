@@ -74,7 +74,17 @@ async def list_notices(req, ctx):
     found = [summary_of(n, counts.get(n.id, 0)) for n in every]
     found = [n for n in found if (q.unmatched is None or n.unmatched == q.unmatched) and (not q.severity or n.severity == q.severity)]
     found.sort(key=lambda n: n.fetched_at, reverse=True)
-    return paginate(found, q)
+    by_notice: dict[str, list[m.WatchMatch]] = {}
+    for match in await MATCHES.list(ctx):
+        by_notice.setdefault(match.notice_id, []).append(match)
+    return paginate([_with_review(n, by_notice.get(n.id, [])) for n in found], q)
+
+
+def _with_review(n: m.NoticeSummary, matches: list[m.WatchMatch]) -> m.NoticeSummary:
+    statuses = [x.status for x in matches]
+    state = ("review" if "open" in statuses else "rereview_opened" if "rereview_opened" in statuses
+             else "dismissed" if statuses else "no_match")
+    return n.model_copy(update={"review_state": state, "open_matches": statuses.count("open")})
 
 
 @op("GET", "/api/v1/watch/notices/{notice_id}")
