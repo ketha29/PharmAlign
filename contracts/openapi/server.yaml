@@ -8045,6 +8045,31 @@ components:
           - type: 'null'
           default: null
           title: Notes
+        in_force_from:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          description: 'When it took effect here. Empty: the version''s effective date, if any.'
+          title: In Force From
+        in_force_until:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          description: When it stopped applying here, for a superseded document.
+          title: In Force Until
+        replaced_by_version_id:
+          anyOf:
+          - maxLength: 128
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: The document version that replaced it here.
+          title: Replaced By Version Id
         workspace_id:
           maxLength: 128
           minLength: 1
@@ -8123,6 +8148,31 @@ components:
           - type: 'null'
           default: null
           title: Notes
+        in_force_from:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          description: 'When it took effect here. Empty: the version''s effective date, if any.'
+          title: In Force From
+        in_force_until:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          description: When it stopped applying here, for a superseded document.
+          title: In Force Until
+        replaced_by_version_id:
+          anyOf:
+          - maxLength: 128
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: The document version that replaced it here.
+          title: Replaced By Version Id
       required:
       - legal_status
       - authority_level
@@ -8466,6 +8516,30 @@ components:
           - type: 'null'
           default: null
           title: Page
+        in_force_from:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          description: From this country's adoption, else the version's effective date.
+          title: In Force From
+        in_force_until:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: In Force Until
+        replaced_by_title:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: The title of the document that replaced it, for a superseded law.
+          title: Replaced By Title
       required:
       - anchor
       - quote

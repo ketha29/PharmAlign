@@ -462,6 +462,9 @@ class AdoptionUpdate(Strict):
     legal_status: LegalStatus
     authority_level: Annotated[int, Field(ge=1, le=5, description="1 is binding law. 5 is context only.")]
     notes: Optional[Reason] = None
+    in_force_from: Optional[date] = Field(None, description="When it took effect here. Empty: the version's effective date, if any.")
+    in_force_until: Optional[date] = Field(None, description="When it stopped applying here, for a superseded document.")
+    replaced_by_version_id: Optional[Identifier] = Field(None, description="The document version that replaced it here.")
 
 
 class Adoption(AdoptionUpdate):
@@ -1627,6 +1630,9 @@ class AssistantCitation(Evidence):
     legal_status: Optional[LegalStatus] = None
     article: Optional[ShortText] = None
     page: Optional[int] = None
+    in_force_from: Optional[date] = Field(None, description="From this country's adoption, else the version's effective date.")
+    in_force_until: Optional[date] = None
+    replaced_by_title: Optional[ShortText] = Field(None, description="The title of the document that replaced it, for a superseded law.")
 
 
 # ------------------------------------------------------------ Gaps

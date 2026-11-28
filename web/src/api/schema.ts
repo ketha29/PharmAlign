@@ -2312,6 +2312,24 @@ export interface components {
              * @default null
              */
             notes?: string | null;
+            /**
+             * In Force From
+             * @description When it took effect here. Empty: the version's effective date, if any.
+             * @default null
+             */
+            in_force_from?: string | null;
+            /**
+             * In Force Until
+             * @description When it stopped applying here, for a superseded document.
+             * @default null
+             */
+            in_force_until?: string | null;
+            /**
+             * Replaced By Version Id
+             * @description The document version that replaced it here.
+             * @default null
+             */
+            replaced_by_version_id?: string | null;
             /** Workspace Id */
             workspace_id: string;
             /** Document Version Id */
@@ -2360,6 +2378,24 @@ export interface components {
              * @default null
              */
             notes?: string | null;
+            /**
+             * In Force From
+             * @description When it took effect here. Empty: the version's effective date, if any.
+             * @default null
+             */
+            in_force_from?: string | null;
+            /**
+             * In Force Until
+             * @description When it stopped applying here, for a superseded document.
+             * @default null
+             */
+            in_force_until?: string | null;
+            /**
+             * Replaced By Version Id
+             * @description The document version that replaced it here.
+             * @default null
+             */
+            replaced_by_version_id?: string | null;
         };
         /** AgentHealthView */
         AgentHealthView: {
@@ -2566,6 +2602,23 @@ export interface components {
              * @default null
              */
             page?: number | null;
+            /**
+             * In Force From
+             * @description From this country's adoption, else the version's effective date.
+             * @default null
+             */
+            in_force_from?: string | null;
+            /**
+             * In Force Until
+             * @default null
+             */
+            in_force_until?: string | null;
+            /**
+             * Replaced By Title
+             * @description The title of the document that replaced it, for a superseded law.
+             * @default null
+             */
+            replaced_by_title?: string | null;
         };
         /** AssistantSession */
         AssistantSession: {
