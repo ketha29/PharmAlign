@@ -1638,6 +1638,14 @@ class AssistantCitation(Evidence):
 # ------------------------------------------------------------ Gaps
 
 
+class GapReport(Strict):
+    """A person reports that the knowledge base had no source in force for a question."""
+
+    question: ShortText
+    searches: list[ShortText] = Field(default_factory=list, description="The searches the assistant listed with its no-source answer.")
+    note: Optional[Reason] = None
+
+
 class GapAnalysisCreate(Strict):
     signal_ids: list[Identifier] = Field(default_factory=list, description="Empty means all open signals.")
 

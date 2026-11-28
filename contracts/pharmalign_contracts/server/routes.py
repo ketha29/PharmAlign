@@ -254,6 +254,8 @@ ROUTES: dict[str, list[R]] = {
     ],
     "Gaps": [
         R("GET", "/api/v1/workspaces/{workspace_id}/gap-signals", "Signals counted by code", m.page_of(m.GapSignal), query=PAGING, views=OWNER + AUDITOR),
+        R("POST", "/api/v1/workspaces/{workspace_id}/gap-signals", "Report a possible gap", m.GapSignal, 201, body=m.GapReport, views=REVIEWERS + OWNER, idempotent=True,
+          description="Counts a `no_source` signal for the question: the same question adds to its count. Process owners are told. It never makes a candidate by itself."),
         R("POST", "/api/v1/workspaces/{workspace_id}/gap-analyses", "Run the Gap Analyst", m.GapAnalysis, 202, body=m.GapAnalysisCreate, views=OWNER, idempotent=True),
         R("GET", "/api/v1/gap-analyses/{analysis_id}", "Analysis status", m.GapAnalysis, views=OWNER + AUDITOR),
         R("GET", "/api/v1/workspaces/{workspace_id}/gaps", "Gap candidates", m.page_of(m.Gap), query=(Q("status"), Q("kind", enum=("policy", "standards")), *PAGING), views=OWNER + AUDITOR),

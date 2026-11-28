@@ -1929,7 +1929,11 @@ export interface paths {
         /** Signals counted by code */
         get: operations["get_api_v1_workspaces_workspace_id_gap_signals"];
         put?: never;
-        post?: never;
+        /**
+         * Report a possible gap
+         * @description Counts a `no_source` signal for the question: the same question adds to its count. Process owners are told. It never makes a candidate by itself.
+         */
+        post: operations["post_api_v1_workspaces_workspace_id_gap_signals"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4524,6 +4528,24 @@ export interface components {
              * @default null
              */
             next_cursor?: string | null;
+        };
+        /**
+         * GapReport
+         * @description A person reports that the knowledge base had no source in force for a question.
+         */
+        GapReport: {
+            /** Question */
+            question: string;
+            /**
+             * Searches
+             * @description The searches the assistant listed with its no-source answer.
+             */
+            searches?: string[];
+            /**
+             * Note
+             * @default null
+             */
+            note?: string | null;
         };
         /** GapReview */
         GapReview: {
@@ -14877,6 +14899,71 @@ export interface operations {
                 };
             };
             /** @description The request breaks the contract. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    post_api_v1_workspaces_workspace_id_gap_signals: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Repeating a request with the same key returns the first result and changes nothing. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GapReport"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GapSignal"];
+                };
+            };
+            /** @description Not signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description This view may not do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request breaks the contract. `idempotency_key_reused` means the key was used for a different request. */
             422: {
                 headers: {
                     [name: string]: unknown;
