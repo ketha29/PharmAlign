@@ -1222,10 +1222,15 @@ class Thread(Strict):
     created_at: Timestamp
     resolved_by: Optional[Identifier] = None
     resolved_at: Optional[Timestamp] = None
+    resolution_note: Optional[Reason] = Field(None, description="The note given when the thread was resolved. It is also the last comment.")
 
 
 class ThreadResolve(Strict):
     note: Optional[Reason] = None
+
+
+class ThreadReopen(Strict):
+    reason: Reason
 
 
 class Question(Strict):

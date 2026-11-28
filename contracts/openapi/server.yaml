@@ -4897,6 +4897,69 @@ paths:
       - decision_maker
       tags:
       - Review and questions
+  /api/v1/threads/{thread_id}/reopen:
+    post:
+      summary: Reopen a resolved thread
+      operationId: post_api_v1_threads_thread_id_reopen
+      description: The reason is added as a comment. An open thread blocks promotion again.
+      parameters:
+      - name: thread_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThreadReopen'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: *id013
+        '401':
+          description: Not signed in.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: This view may not do this.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Only a resolved thread can be reopened.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: The request breaks the contract.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      x-allowed-views:
+      - case_officer
+      - decision_maker
+      tags:
+      - Review and questions
   /api/v1/cases/{case_id}/questions:
     get:
       summary: Drafted and sent questions
@@ -16179,6 +16242,15 @@ components:
           - type: 'null'
           default: null
           title: Resolved At
+        resolution_note:
+          anyOf:
+          - maxLength: 2000
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          description: The note given when the thread was resolved. It is also the last comment.
+          title: Resolution Note
       required:
       - id
       - case_id
@@ -16222,6 +16294,18 @@ components:
       required:
       - items
       title: ThreadPage
+      type: object
+    ThreadReopen:
+      additionalProperties: false
+      properties:
+        reason:
+          maxLength: 2000
+          minLength: 1
+          title: Reason
+          type: string
+      required:
+      - reason
+      title: ThreadReopen
       type: object
     ThreadResolve:
       additionalProperties: false

@@ -93,9 +93,26 @@ async def resolve(req, ctx):
         note = _comment(ctx, req.body.note)
         _store_comment(ctx, note, thread.id, thread.case_id)
         comments.append(note)
-    done = await THREADS.save(ctx, thread.model_copy(update={"comments": comments, "status": "resolved", "resolved_by": ctx.person_id, "resolved_at": ctx.now()}))
+    done = await THREADS.save(ctx, thread.model_copy(update={"comments": comments, "status": "resolved", "resolved_by": ctx.person_id, "resolved_at": ctx.now(), "resolution_note": req.body.note}))
     ctx.timeline(thread.case_id, "thread_resolved", f"{await name_of(ctx, ctx.person_id)} resolved a comment on {await _target_label(ctx, thread.target)}.", {"type": "person", "id": ctx.person_id}, thread.id)
     ctx.audit("thread_resolved", "thread", thread.id, thread.case_id, before={"status": "open"}, after={"status": "resolved"}, reason=req.body.note)
+    await ctx.db.flush()
+    if thread.target.type == "check":
+        await _count_open_threads(ctx, thread.target.ref)
+    await runner.refresh_case(ctx, thread.case_id)
+    return done
+
+
+@op("POST", "/api/v1/threads/{thread_id}/reopen")
+async def reopen(req, ctx):
+    thread = await THREADS.require(ctx, req.path.thread_id, "Thread", for_update=True)
+    enforce_guards([guard("thread_resolved", thread.status == "resolved", "This thread is already open.")], "Reopen refused")
+    note = _comment(ctx, req.body.reason)
+    _store_comment(ctx, note, thread.id, thread.case_id)
+    done = await THREADS.save(ctx, thread.model_copy(update={
+        "comments": [*thread.comments, note], "status": "open", "resolved_by": None, "resolved_at": None, "resolution_note": None}))
+    ctx.timeline(thread.case_id, "thread_reopened", f"{await name_of(ctx, ctx.person_id)} reopened a comment on {await _target_label(ctx, thread.target)}.", {"type": "person", "id": ctx.person_id}, thread.id)
+    ctx.audit("thread_reopened", "thread", thread.id, thread.case_id, before={"status": "resolved"}, after={"status": "open"}, reason=req.body.reason)
     await ctx.db.flush()
     if thread.target.type == "check":
         await _count_open_threads(ctx, thread.target.ref)

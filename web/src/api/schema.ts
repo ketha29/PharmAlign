@@ -1334,6 +1334,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/threads/{thread_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen a resolved thread
+         * @description The reason is added as a comment. An open thread blocks promotion again.
+         */
+        post: operations["post_api_v1_threads_thread_id_reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cases/{case_id}/questions": {
         parameters: {
             query?: never;
@@ -6800,6 +6820,12 @@ export interface components {
              * @default null
              */
             resolved_at?: string | null;
+            /**
+             * Resolution Note
+             * @description The note given when the thread was resolved. It is also the last comment.
+             * @default null
+             */
+            resolution_note?: string | null;
         };
         /** ThreadCreate */
         ThreadCreate: {
@@ -6817,6 +6843,11 @@ export interface components {
              * @default null
              */
             next_cursor?: string | null;
+        };
+        /** ThreadReopen */
+        ThreadReopen: {
+            /** Reason */
+            reason: string;
         };
         /** ThreadResolve */
         ThreadResolve: {
@@ -12388,6 +12419,77 @@ export interface operations {
             };
             /** @description Not found. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request breaks the contract. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    post_api_v1_threads_thread_id_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThreadReopen"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Thread"];
+                };
+            };
+            /** @description Not signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description This view may not do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Only a resolved thread can be reopened. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

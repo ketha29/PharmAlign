@@ -193,6 +193,8 @@ ROUTES: dict[str, list[R]] = {
           description="An open thread blocks promotion and signing."),
         R("POST", "/api/v1/threads/{thread_id}/comments", "Reply", m.Thread, 201, body=m.CommentCreate, views=REVIEWERS, idempotent=True),
         R("POST", "/api/v1/threads/{thread_id}/resolve", "Resolve", m.Thread, body=m.ThreadResolve, views=REVIEWERS),
+        R("POST", "/api/v1/threads/{thread_id}/reopen", "Reopen a resolved thread", m.Thread, body=m.ThreadReopen, views=REVIEWERS,
+          conflict="Only a resolved thread can be reopened.", description="The reason is added as a comment. An open thread blocks promotion again."),
         R("GET", "/api/v1/cases/{case_id}/questions", "Drafted and sent questions", m.page_of(m.Question), query=PAGING, views=CASE_VIEWS),
         R("POST", "/api/v1/cases/{case_id}/questions", "Write a question", m.Question, 201, body=m.QuestionCreate, views=OFFICER, idempotent=True),
         R("PATCH", "/api/v1/questions/{question_id}", "Edit a draft", m.Question, body=m.QuestionUpdate, views=OFFICER, conflict="Only a draft can be edited."),
