@@ -1360,6 +1360,7 @@ class Promotion(Strict):
 class UnhealthySource(Strict):
     id: Identifier
     regulator: ShortText
+    name: Optional[ShortText] = None
     health: Slug
     message: Optional[ShortText] = None
 
@@ -1617,12 +1618,24 @@ class WatchIncident(Strict):
     status: Literal["open", "closed"]
 
 
+class UnlinkedLicence(Strict):
+    """A licence with no reliance link: no foreign notice can ever match it, so silence about it means nothing."""
+
+    id: Identifier
+    medicine: Optional[ShortText] = None
+    gov_ref: Optional[Identifier] = None
+    gov_status: Optional[Slug] = None
+    valid_to: Optional[date] = None
+
+
 class WatchCoverage(Strict):
     licences_total: int
     licences_with_reliance_link: int
-    licences_without_link: list[Identifier]
+    licences_without_link: list[Identifier] = Field(description="The licences the watch cannot match: they have no reliance link.")
     sources_total: int
-    unhealthy_sources: list[Identifier]
+    unhealthy_sources: list[Identifier] = Field(description="Ids of the sources not delivering.")
+    unlinked_licences: list[UnlinkedLicence] = Field(default_factory=list, description="The same licences as `licences_without_link`, with what a list shows.")
+    sources_not_delivering: list[UnhealthySource] = Field(default_factory=list, description="The same sources as `unhealthy_sources`, named.")
 
 
 class StagedNotice(Strict):

@@ -17447,6 +17447,14 @@ components:
           minLength: 1
           title: Regulator
           type: string
+        name:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Name
         health:
           pattern: ^[a-z][a-z0-9_-]{0,63}$
           title: Health
@@ -17464,6 +17472,50 @@ components:
       - regulator
       - health
       title: UnhealthySource
+      type: object
+    UnlinkedLicence:
+      additionalProperties: false
+      description: 'A licence with no reliance link: no foreign notice can ever match it, so silence about it means
+        nothing.'
+      properties:
+        id:
+          maxLength: 128
+          minLength: 1
+          title: Id
+          type: string
+        medicine:
+          anyOf:
+          - maxLength: 500
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Medicine
+        gov_ref:
+          anyOf:
+          - maxLength: 128
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Gov Ref
+        gov_status:
+          anyOf:
+          - pattern: ^[a-z][a-z0-9_-]{0,63}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Gov Status
+        valid_to:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Valid To
+      required:
+      - id
+      title: UnlinkedLicence
       type: object
     Usage:
       additionalProperties: false
@@ -17698,6 +17750,7 @@ components:
           title: Licences With Reliance Link
           type: integer
         licences_without_link:
+          description: 'The licences the watch cannot match: they have no reliance link.'
           items:
             maxLength: 128
             minLength: 1
@@ -17708,11 +17761,24 @@ components:
           title: Sources Total
           type: integer
         unhealthy_sources:
+          description: Ids of the sources not delivering.
           items:
             maxLength: 128
             minLength: 1
             type: string
           title: Unhealthy Sources
+          type: array
+        unlinked_licences:
+          description: The same licences as `licences_without_link`, with what a list shows.
+          items:
+            $ref: '#/components/schemas/UnlinkedLicence'
+          title: Unlinked Licences
+          type: array
+        sources_not_delivering:
+          description: The same sources as `unhealthy_sources`, named.
+          items:
+            $ref: '#/components/schemas/UnhealthySource'
+          title: Sources Not Delivering
           type: array
       required:
       - licences_total

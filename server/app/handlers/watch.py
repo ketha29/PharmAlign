@@ -226,10 +226,17 @@ async def coverage(req, ctx):
     row = ROW["reliance_basis"]
     linked = {b.target_id for b in await RELIANCE.list(ctx, row.target_type == "licence")}
     sources = await SOURCES.list(ctx)
+    unlinked = [l for l in licences if l.id not in linked]
+    down = [named(s) for s in sources if s.health in UNREADABLE_SOURCE]
+    medicines = {x.id: x for x in await STORES["medicine"].list(ctx)}
+    def medicine(i):
+        med = medicines.get(i)
+        return " ".join(x for x in (med.name, med.strength, med.form) if x) if med else None
     return m.WatchCoverage(
-        licences_total=len(licences), licences_with_reliance_link=sum(1 for l in licences if l.id in linked),
-        licences_without_link=[l.id for l in licences if l.id not in linked], sources_total=len(sources),
-        unhealthy_sources=[s.id for s in sources if s.health in UNREADABLE_SOURCE],
+        licences_total=len(licences), licences_with_reliance_link=len(licences) - len(unlinked),
+        licences_without_link=[l.id for l in unlinked], sources_total=len(sources), unhealthy_sources=[s.id for s in down],
+        unlinked_licences=[m.UnlinkedLicence(id=l.id, medicine=medicine(l.medicine_id), gov_ref=l.gov_ref, gov_status=l.gov_status, valid_to=l.valid_to) for l in unlinked],
+        sources_not_delivering=[m.UnhealthySource(id=s.id, regulator=s.regulator, name=s.name, health=s.health, message=s.last_error) for s in down],
     )
 
 

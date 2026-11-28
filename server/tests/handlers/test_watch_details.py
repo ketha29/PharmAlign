@@ -35,3 +35,11 @@ async def test_a_source_has_a_name_people_can_tell_apart(http):
     named = await http.post("/api/v1/watch/sources", json={**body, "name": "Agency C recalls"}, headers=headers("p-jordan", **{"Idempotency-Key": "src-name-2"}))
     listed = {s["id"]: s for s in (await http.get("/api/v1/watch/sources", headers=headers("p-jordan"))).json()["items"]}
     assert listed[named.json()["id"]]["name"] == "Agency C recalls" and all(s["name"] for s in listed.values())
+
+
+async def test_coverage_names_the_licences_it_cannot_match_and_the_sources_that_are_down(http):
+    cov = (await http.get("/api/v1/watch/coverage", headers=headers("p-alex"))).json()
+    assert [l["id"] for l in cov["unlinked_licences"]] == cov["licences_without_link"]
+    assert all(l["medicine"] and l["gov_status"] for l in cov["unlinked_licences"])
+    assert [s["id"] for s in cov["sources_not_delivering"]] == cov["unhealthy_sources"]
+    assert all(s["regulator"] and s["health"] for s in cov["sources_not_delivering"])

@@ -7460,6 +7460,11 @@ export interface components {
             id: string;
             /** Regulator */
             regulator: string;
+            /**
+             * Name
+             * @default null
+             */
+            name?: string | null;
             /** Health */
             health: string;
             /**
@@ -7467,6 +7472,34 @@ export interface components {
              * @default null
              */
             message?: string | null;
+        };
+        /**
+         * UnlinkedLicence
+         * @description A licence with no reliance link: no foreign notice can ever match it, so silence about it means nothing.
+         */
+        UnlinkedLicence: {
+            /** Id */
+            id: string;
+            /**
+             * Medicine
+             * @default null
+             */
+            medicine?: string | null;
+            /**
+             * Gov Ref
+             * @default null
+             */
+            gov_ref?: string | null;
+            /**
+             * Gov Status
+             * @default null
+             */
+            gov_status?: string | null;
+            /**
+             * Valid To
+             * @default null
+             */
+            valid_to?: string | null;
         };
         /** Usage */
         Usage: {
@@ -7607,12 +7640,28 @@ export interface components {
             licences_total: number;
             /** Licences With Reliance Link */
             licences_with_reliance_link: number;
-            /** Licences Without Link */
+            /**
+             * Licences Without Link
+             * @description The licences the watch cannot match: they have no reliance link.
+             */
             licences_without_link: string[];
             /** Sources Total */
             sources_total: number;
-            /** Unhealthy Sources */
+            /**
+             * Unhealthy Sources
+             * @description Ids of the sources not delivering.
+             */
             unhealthy_sources: string[];
+            /**
+             * Unlinked Licences
+             * @description The same licences as `licences_without_link`, with what a list shows.
+             */
+            unlinked_licences?: components["schemas"]["UnlinkedLicence"][];
+            /**
+             * Sources Not Delivering
+             * @description The same sources as `unhealthy_sources`, named.
+             */
+            sources_not_delivering?: components["schemas"]["UnhealthySource"][];
         };
         /** WatchIncident */
         WatchIncident: {
