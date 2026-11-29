@@ -16,6 +16,12 @@ import "./library.css";
 
 const INTERVAL: Record<string, number | null> = { fixed: 90, versioned: 90, periodic: 180, living: 30, draft: 30, point_in_time: null };
 
+/** Today in the person's own time zone, as a date input holds it. */
+function todayIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export default function DocumentDetailPage() {
   const { documentId = "" } = useParams();
   const { workspace, view } = useSession();
@@ -74,7 +80,8 @@ export default function DocumentDetailPage() {
       /* shown below */
     }
   };
-  const canSubmit = tab === "url" ? url.trim().length > 6 : Boolean(file) && note.trim().length > 3;
+  const datesOk = !(published && published > todayIso()) && !(published && effective && effective < published);
+  const canSubmit = datesOk && (tab === "url" ? url.trim().length > 6 : Boolean(file) && note.trim().length > 3);
 
   return (
     <div className="lib-page">
@@ -245,8 +252,12 @@ export default function DocumentDetailPage() {
               <div className="adm-opts">
                 <Field label="Version label">{(id) => <TextInput id={id} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="For example: 2026 edition" />}</Field>
                 <span />
-                <Field label="Published on">{(id) => <TextInput id={id} type="date" value={published} onChange={(e) => setPublished(e.target.value)} />}</Field>
-                <Field label="In effect from">{(id) => <TextInput id={id} type="date" value={effective} onChange={(e) => setEffective(e.target.value)} />}</Field>
+                <Field label="Published on" error={published && published > todayIso() ? "A document can't be published in the future." : undefined}>
+                  {(id) => <TextInput id={id} type="date" max={todayIso()} value={published} onChange={(e) => setPublished(e.target.value)} />}
+                </Field>
+                <Field label="In effect from" error={published && effective && effective < published ? "It can't take effect before it was published." : undefined}>
+                  {(id) => <TextInput id={id} type="date" min={published || undefined} value={effective} onChange={(e) => setEffective(e.target.value)} />}
+                </Field>
               </div>
               {add.error ? (
                 <Callout tone="held" title={isApiError(add.error) && add.error.code === "duplicate_version" ? "Already stored" : toProblem(add.error).title}>
