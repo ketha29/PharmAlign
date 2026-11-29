@@ -346,11 +346,15 @@ function PromotionRail({ caseId, checks, status }: { caseId: string; checks: Che
       </section>
     );
   }
-  const notClear = checks.filter((c) => c.is_current !== false && c.blocking && !CLEAR.includes(c.status));
+  const notClearHere = checks.filter((c) => c.is_current !== false && c.blocking && !CLEAR.includes(c.status));
   const drafts = questions.data?.items.filter((q) => q.status === "draft").length ?? 0;
   const withCompany = questions.data?.items.filter((q) => q.status === "sent").length ?? 0;
   const openThreads = threads.data?.items.length ?? 0;
   const g = guards.data;
+  // The promotion check is the source of truth for what blocks (a skipped blocking check counts there too), so the
+  // rows agree with "What blocks promotion". Without it (not a Case Officer), count the checks on the page.
+  const blockingGuards = g ? g.guards.filter((x) => x.guard === "blocking_checks_clear" && !x.passed).length : null;
+  const checksOpen = blockingGuards ?? notClearHere.length;
   const passed = g ? g.guards.filter((x) => x.passed).length : 0;
   const total = g ? g.guards.length : 0;
   return (
@@ -368,13 +372,18 @@ function PromotionRail({ caseId, checks, status }: { caseId: string; checks: Che
           </div>
         </div>
       ) : null}
-      {!officer ? <p className="ov-note">{notClear.length || openThreads || drafts ? "These are still open on this case." : "Nothing is open. A Case Officer can promote this case."}</p> : null}
-      <div className="ov-rail-rows">
-        <RailRow to={`/cases/${caseId}/checks`} label="Checks that need you" n={notClear.length} />
-        <RailRow to={`/cases/${caseId}/questions`} label="Questions not yet sent" n={drafts} />
-        {withCompany ? <RailRow to={`/cases/${caseId}/questions`} label="Questions with the company" n={withCompany} /> : null}
-        <RailRow to={`/cases/${caseId}/threads`} label="Open review threads" n={openThreads} />
-      </div>
+      {!officer ? <p className="ov-note">{checksOpen || openThreads || drafts ? "These are still open on this case." : "Nothing is open. A Case Officer can promote this case."}</p> : null}
+      {/* Only what still waits on someone: a row that reads 0 looks like a problem when it isn't one. */}
+      {checksOpen || drafts || withCompany || openThreads ? (
+        <div className="ov-rail-rows">
+          {checksOpen ? <RailRow to={`/cases/${caseId}/checks`} label={checksOpen === 1 ? "Check that needs you" : "Checks that need you"} n={checksOpen} /> : null}
+          {drafts ? <RailRow to={`/cases/${caseId}/questions`} label={drafts === 1 ? "Drafted question not yet sent" : "Drafted questions not yet sent"} n={drafts} /> : null}
+          {withCompany ? <RailRow to={`/cases/${caseId}/questions`} label="Waiting for the company's answer" n={withCompany} /> : null}
+          {openThreads ? <RailRow to={`/cases/${caseId}/threads`} label={openThreads === 1 ? "Open review thread" : "Open review threads"} n={openThreads} /> : null}
+        </div>
+      ) : questions.data && threads.data ? (
+        <p className="ov-note">No checks, questions or threads are waiting on anyone.</p>
+      ) : null}
       {g && !g.can_promote ? (
         <details className="ov-guards">
           <summary>What blocks promotion</summary>
