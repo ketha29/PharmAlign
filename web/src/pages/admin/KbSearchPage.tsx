@@ -169,7 +169,7 @@ function RetrievalTest({ snapshots }: { snapshots: { id: string; label: string }
   const running = test.data?.status === "running";
   useEffect(() => {
     if (!running) return;
-    const t = setInterval(() => test.reload(), 1000);
+    const t = setInterval(() => test.refresh(), 1000);
     return () => clearInterval(t);
   }, [running, test]);
   const t = test.data;

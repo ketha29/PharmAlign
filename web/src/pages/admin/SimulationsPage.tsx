@@ -67,7 +67,7 @@ export default function SimulationsPage() {
   const active = list.some((s) => s.status === "running" || s.status === "queued");
   useEffect(() => {
     if (!active) return;
-    const t = setInterval(() => sims.reload(), 1200);
+    const t = setInterval(() => sims.refresh(), 1200);
     return () => clearInterval(t);
   }, [active, sims]);
 
