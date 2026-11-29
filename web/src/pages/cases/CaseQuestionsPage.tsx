@@ -20,15 +20,20 @@ const STATUS: Record<Question["status"], { tone: Tone; icon: IconName; label: st
   closed: { tone: "neutral", icon: "check", label: "Closed" },
 };
 
+/** A calendar date in the person's own time zone, as a date input holds it (YYYY-MM-DD). */
 function dateInDays(days: number): string {
-  const d = new Date(Date.now() + days * 86_400_000);
-  return d.toISOString().slice(0, 10);
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function SendDialog({ question, onClose, onRefused }: { question: Question; onClose: () => void; onRefused: (e: unknown) => void }) {
   const toast = useToast();
   const [due, setDue] = useState(dateInDays(14));
   const [busy, setBusy] = useState(false);
+  // The company needs time to answer: the deadline can't be in the past. The server refuses one too.
+  const earliest = dateInDays(0);
+  const tooEarly = Boolean(due) && due < earliest;
   const submit = async () => {
     setBusy(true);
     try {
@@ -52,7 +57,7 @@ function SendDialog({ question, onClose, onRefused }: { question: Question; onCl
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             Cancel
           </Button>
-          <Button variant="primary" icon="send" onClick={submit} loading={busy} disabled={!due}>
+          <Button variant="primary" icon="send" onClick={submit} loading={busy} disabled={!due || tooEarly}>
             Send
           </Button>
         </>
@@ -60,8 +65,9 @@ function SendDialog({ question, onClose, onRefused }: { question: Question; onCl
     >
       <div className="stack">
         <p className="small" style={{ margin: 0, whiteSpace: "pre-wrap" }}>{Object.values(question.texts)[0]}</p>
-        <Field label="Reply deadline" required hint="Sending stops the review clock until the company replies or a person closes the question.">
-          {(id, describedBy) => <TextInput id={id} type="date" aria-describedby={describedBy} value={due} onChange={(e) => setDue(e.target.value)} />}
+        <Field label="Reply deadline" required hint="Sending stops the review clock until the company replies or a person closes the question."
+          error={tooEarly ? "Pick today or a later date." : undefined}>
+          {(id, describedBy) => <TextInput id={id} type="date" min={earliest} aria-describedby={describedBy} value={due} onChange={(e) => setDue(e.target.value)} />}
         </Field>
       </div>
     </Modal>
