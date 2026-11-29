@@ -67,7 +67,7 @@ export function CaseJourney({ cases, active, onPick }: Props) {
     <section className="queue-section" aria-labelledby="queue-pipe" ref={tour?.journey} tabIndex={-1}>
       <div className="queue-section-head">
         <h2 id="queue-pipe">Where every application is</h2>
-        <span className="sub">{inProgress === null ? "Counting cases" : `${inProgress} ${inProgress === 1 ? "case" : "cases"} in progress. Each number is a count of cases at that stage.`}</span>
+        <span className="sub">{inProgress === null ? "Counting cases" : `${inProgress} ${inProgress === 1 ? "case" : "cases"} in progress`}</span>
       </div>
       <div className="card queue-strip">
         {STAGES.map((s) => {
@@ -81,12 +81,12 @@ export function CaseJourney({ cases, active, onPick }: Props) {
               aria-label={count === null ? `${s.label}, counting` : `${count} ${count === 1 ? "case" : "cases"} ${s.said}`}
               onClick={() => onPick(s.state)}
             >
-              <span className="queue-stage-bar" aria-hidden="true" />
-              <span className="queue-stage-n" aria-hidden="true">
-                {count ?? "…"}
-              </span>
               <span className="queue-stage-label" aria-hidden="true">
                 {s.label}
+              </span>
+              <span className="queue-stage-count" aria-hidden="true">
+                <span className="queue-stage-n">{count ?? "…"}</span>
+                {count === null ? null : <span className="queue-stage-unit">{count === 1 ? "case" : "cases"}</span>}
               </span>
             </button>
           );
