@@ -218,8 +218,8 @@ export default function AuditLogPage() {
                       <span className="truncate mono al-code" title={r.object_id}>{r.object_id}</span>
                       <span className="truncate sub">{humanize(r.object_type)}</span>
                     </span>
-                    <span role="cell" className="mono al-code nowrap truncate">
-                      {r.case_id ?? "None"}
+                    <span role="cell" className={`nowrap truncate${r.case_id ? " mono al-code" : " sub"}`}>
+                      {r.case_id ?? "No case"}
                     </span>
                     <span role="cell" className="al-act">
                       <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); setOpen(r); }} aria-label={`Details of ${humanize(r.action)}, row ${r.id}`}>

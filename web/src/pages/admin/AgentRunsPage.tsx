@@ -128,7 +128,7 @@ export default function AgentRunsPage() {
               rows.map((r) => (
                 <div key={r.run_id} className="tbl-row hov" role="row">
                   <span role="cell" className="truncate ar-agent" title={agentName(r.agent)}>{agentName(r.agent)}</span>
-                  <span role="cell" className="truncate">{r.case_id ? <span className="ar-code" title={r.case_id}>{r.case_id}</span> : <span className="sub" title="Not case work">None</span>}</span>
+                  <span role="cell" className="truncate">{r.case_id ? <span className="ar-code" title={r.case_id}>{r.case_id}</span> : <span className="sub">Not case work</span>}</span>
                   <span role="cell"><Pill tone={STATUS[r.status].tone} icon={STATUS[r.status].icon} spin={r.status === "running"} size="sm">{humanize(r.status)}</Pill></span>
                   <span role="cell" className="ar-cell">
                     <span className="truncate sub nowrap">
@@ -144,7 +144,7 @@ export default function AgentRunsPage() {
                         <span className="truncate ar-code" title={ERROR_HINT[r.error_code] ?? r.error_code}>{r.error_code}</span>
                         {ERROR_HINT[r.error_code] ? <span className="truncate sub">{ERROR_HINT[r.error_code]}</span> : null}
                       </>
-                    ) : <span className="ar-code ar-dim">none</span>}
+                    ) : <span className="sub">No error</span>}
                   </span>
                   <span role="cell" className="ar-cell ar-right ar-num" title={r.started_at ?? undefined}>
                     <span>{r.duration_ms ? `${(r.duration_ms / 1000).toFixed(1)} s` : "–"}</span>

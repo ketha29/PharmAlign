@@ -427,7 +427,7 @@ export default function SlotsPage() {
                           </>
                         ) : (
                           <>
-                            <span className="sl-name sl-none">None</span>
+                            <span className="sl-name sl-none">No document yet</span>
                             <span className="truncate sub" title={r.notes ?? undefined}>
                               {g ? (
                                 <Link to={`/owner/gaps?gap=${g.id}`}>

@@ -119,8 +119,8 @@ export default function AgentHealthPage() {
                   <>
                     <div className="ah-metrics">
                       <span>
-                        {a.models_total ? <span className="ah-big">{a.models_available} of {a.models_total}</span> : <span className="ah-time">Not reported</span>}
-                        <span className="ah-small">models up</span>
+                        {a.models_total ? <span className="ah-big">{a.models_available} of {a.models_total}</span> : <span className="ah-time">Unknown</span>}
+                        <span className="ah-small">{a.models_total ? "models up" : "models (not reported in the demo)"}</span>
                       </span>
                       <span><span className="ah-big">{a.failures_last_hour ?? 0}</span><span className="ah-small">fails, 1 h</span></span>
                       <span><span className="ah-time">{a.last_success_at ? formatRelative(a.last_success_at) : "Never"}</span><span className="ah-small">last success</span></span>

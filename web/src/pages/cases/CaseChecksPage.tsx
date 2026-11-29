@@ -245,8 +245,10 @@ export default function CaseChecksPage() {
             {run.data ? (
               <>
                 {" "}
-                Run <code>{run.data.id}</code>, generation {run.data.generation}, {run.data.status}
-                {run.data.finished_at ? `, finished ${formatRelative(run.data.finished_at)}` : `, started ${formatRelative(run.data.started_at)}`}.
+                <span title={run.data.id}>
+                  This is round {run.data.generation} of the checks
+                  {run.data.finished_at ? `, finished ${formatRelative(run.data.finished_at)}` : `, ${run.data.status === "running" ? "running" : run.data.status} since ${formatRelative(run.data.started_at)}`}.
+                </span>
               </>
             ) : null}
           </p>
