@@ -11,6 +11,13 @@ import { useApi } from "../../hooks/useApi";
 import { DossierPageView, SourceCard } from "./EvidenceViewer";
 import { parseAnchor, useCaseDocs, useSourceTitles } from "./shared";
 
+/** The pages of one file worth jumping to: those a check cites, and those that held hidden text. */
+function markedPagesOf(doc: DossierDocument | undefined, citedPages: Map<string, number[]>): { page: number; suspect: boolean }[] {
+  if (!doc) return [];
+  const pages = [...new Set([...doc.suspect_pages, ...(citedPages.get(doc.id) ?? [])])].sort((a, b) => a - b);
+  return pages.map((page) => ({ page, suspect: doc.suspect_pages.includes(page) }));
+}
+
 interface Citation {
   check: CheckDetail;
   evidence: Evidence;
@@ -35,14 +42,12 @@ function DocumentList({
   citedPages,
   citedBy,
   documentId,
-  page,
   onOpen,
 }: {
   docs: DossierDocument[];
   citedPages: Map<string, number[]>;
   citedBy: Map<string, number>;
   documentId: string;
-  page: number;
   onOpen: (doc: string, page: number) => void;
 }) {
   const cited = docs.filter((d) => citedBy.has(d.id)).length;
@@ -81,25 +86,6 @@ function DocumentList({
                   ) : null}
                 </span>
               </button>
-              {pages.length ? (
-                <div className="ev-pages">
-                  {pages.map((p) => {
-                    const s = d.suspect_pages.includes(p);
-                    return (
-                      <button
-                        key={p}
-                        type="button"
-                        className={`ev-page-chip${s ? " ev-page-chip-suspect" : ""}`}
-                        aria-current={d.id === documentId && p === page}
-                        aria-label={`${d.filename}, page ${p}${s ? ", suspect" : ", cited"}`}
-                        onClick={() => onOpen(d.id, p)}
-                      >
-                        {s ? <Icon name="eye-off" size={10} /> : null}p{p}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
             </div>
           );
         })}
@@ -236,8 +222,9 @@ export default function CaseEvidencePage() {
         </Callout>
       ) : null}
       <div className="ev-grid">
-        <DocumentList docs={items} citedPages={citedPages} citedBy={citedBy} documentId={documentId} page={page} onOpen={open} />
-        <DossierPageView key={documentId} documentId={documentId} page={page} docs={items} quotes={quotes} onNavigate={(p) => open(documentId, p)} />
+        <DocumentList docs={items} citedPages={citedPages} citedBy={citedBy} documentId={documentId} onOpen={open} />
+        <DossierPageView key={documentId} documentId={documentId} page={page} docs={items} quotes={quotes} onNavigate={(p) => open(documentId, p)}
+          markedPages={markedPagesOf(items.find((d) => d.id === documentId), citedPages)} />
         {checks.error ? <ErrorState error={checks.error} onRetry={checks.reload} /> : <CitationsPanel caseId={caseId} citations={citations} anchor={anchor} />}
       </div>
     </div>

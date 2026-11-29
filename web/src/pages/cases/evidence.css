@@ -270,3 +270,22 @@
 .ev-basis-line code {
   font-size: 12px;
 }
+
+/* Cited pages: a jump list in the viewer's header. The page arrows sit under the page. */
+.ev-cited-pages {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.ev-cited-select {
+  height: 36px;
+  width: auto;
+  min-width: 150px;
+  font-size: var(--fs-sm);
+  background-position: calc(100% - 18px) 16px, calc(100% - 14px) 16px;
+}
+.ev-pager-foot {
+  justify-content: center;
+  padding-top: var(--sp-3);
+}

@@ -39,9 +39,11 @@ export interface DossierPageViewProps {
   quotes?: string[];
   /** Lets the person move through the document. Without it the page is fixed. */
   onNavigate?: (page: number) => void;
+  /** Pages of this document a check cites, or that hold hidden text. Offered in the header to jump to. */
+  markedPages?: { page: number; suspect: boolean }[];
 }
 
-export function DossierPageView({ documentId, page, docs, quotes = [], onNavigate }: DossierPageViewProps) {
+export function DossierPageView({ documentId, page, docs, quotes = [], onNavigate, markedPages = [] }: DossierPageViewProps) {
   const doc = docs?.find((d) => d.id === documentId);
   const { data, error, loading, reload } = useApi(() => api.getDossierPage(documentId, page), [documentId, page], { live: false });
   const [pageInput, setPageInput] = useState(String(page));
@@ -70,25 +72,23 @@ export function DossierPageView({ documentId, page, docs, quotes = [], onNavigat
             </Pill>
           ) : null}
         </span>
-        {onNavigate ? (
-          <span className="ev-pager">
-            <Button size="sm" variant="ghost" icon="chevron-left" aria-label="Previous page" disabled={page <= 1} onClick={() => onNavigate(page - 1)} />
-            <label className="nowrap" htmlFor={`pg-${documentId}`}>
-              Page
-            </label>
-            <TextInput
-              id={`pg-${documentId}`}
-              inputMode="numeric"
-              value={pageInput}
-              onChange={(e) => setPageInput(e.target.value)}
-              onBlur={go}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") go();
-              }}
-            />
-            <span className="nowrap num">of {last ?? "?"}</span>
-            <Button size="sm" variant="ghost" icon="chevron-right" aria-label="Next page" disabled={last !== null && page >= last} onClick={() => onNavigate(page + 1)} />
-          </span>
+        {onNavigate && markedPages.length ? (
+          <label className="ev-cited-pages">
+            <span className="sub nowrap">Cited pages</span>
+            <select
+              className="input select ev-cited-select"
+              value={markedPages.some((m) => m.page === page) ? String(page) : ""}
+              onChange={(e) => e.target.value && onNavigate(Number(e.target.value))}
+            >
+              {markedPages.some((m) => m.page === page) ? null : <option value="">Page {page}</option>}
+              {markedPages.map((m) => (
+                <option key={m.page} value={m.page}>
+                  Page {m.page}
+                  {m.suspect ? " · hidden text" : " · cited"}
+                </option>
+              ))}
+            </select>
+          </label>
         ) : (
           <span className="sub nowrap num">
             Page {page}
@@ -114,6 +114,26 @@ export function DossierPageView({ documentId, page, docs, quotes = [], onNavigat
           </>
         )}
       </article>
+      {onNavigate ? (
+        <nav className="ev-pager ev-pager-foot" aria-label="Pages">
+          <Button size="sm" variant="ghost" icon="chevron-left" aria-label="Previous page" disabled={page <= 1} onClick={() => onNavigate(page - 1)} />
+          <label className="nowrap" htmlFor={`pg-${documentId}`}>
+            Page
+          </label>
+          <TextInput
+            id={`pg-${documentId}`}
+            inputMode="numeric"
+            value={pageInput}
+            onChange={(e) => setPageInput(e.target.value)}
+            onBlur={go}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") go();
+            }}
+          />
+          <span className="nowrap num">of {last ?? "?"}</span>
+          <Button size="sm" variant="ghost" icon="chevron-right" aria-label="Next page" disabled={last !== null && page >= last} onClick={() => onNavigate(page + 1)} />
+        </nav>
+      ) : null}
     </section>
   );
 }
