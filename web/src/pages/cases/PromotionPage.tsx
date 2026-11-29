@@ -129,8 +129,8 @@ export default function PromotionPage() {
                 <span className="ic">
                   <Icon name="check" size={13} label="Passed" />
                 </span>
-                <span className="truncate" title={passing.map(guardName).join(" · ")}>
-                  Passing: {passing.map(guardName).join(" · ")}
+                <span className="truncate" title={[...new Set(passing.map(guardName))].join(" · ")}>
+                  Passing: {[...new Set(passing.map(guardName))].join(" · ")}
                 </span>
               </div>
             ) : null}

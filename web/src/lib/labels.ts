@@ -106,6 +106,11 @@ export const GUARD_LABEL: Record<string, string> = {
   no_run_in_progress: "No run in progress",
   readiness_current: "Readiness checks are current",
   readiness_passed: "Readiness checks pass",
+  check_results_present: "Check results are in",
+  clear_on_current_evidence: "Cleared on the current evidence",
+  no_open_comments: "No open review comments",
+  foreign_sources_fresh: "Foreign sources were read just now",
+  no_dead_runs: "No lost agent runs",
 };
 
 /** A failed rule said as the problem, not as the rule. "Blocking checks clear" reads as good news on its own. */
@@ -131,6 +136,20 @@ export const GUARD_FAILED: Record<string, string> = {
   has_held_check: "No check is held",
   reason_given: "A reason is needed",
   decision_on_hold: "The decision is not on hold",
+  not_own_change: "Needs a second person to approve it",
+  pack_simulated: "It has not been simulated yet",
+  pack_valid: "Validation does not pass yet",
+  pack_approved: "It is not approved by a second person yet",
+  not_own_upload: "You added it, so someone else must review it",
+  quality_gate_passed: "The quality check does not allow this",
+  check_waivable: "This check can't be waived",
+  waiver_permitted: "You may not waive this check",
+  check_needs_person: "This check does not wait for a person",
+  full_needs_approved_version: "The version is not approved yet",
+  no_blockers: "Blockers are still open",
+  conformance_passing: "Conformance tests do not pass",
+  readiness_current: "Readiness checks are out of date",
+  readiness_passed: "Readiness checks do not pass",
 };
 
 /** Turns a slug into words: `hold_ask_company` -> `Hold ask company`. */
