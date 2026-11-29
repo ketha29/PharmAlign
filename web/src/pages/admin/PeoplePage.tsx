@@ -272,7 +272,9 @@ function GrantDialog({ open, onClose, people, preset, onDone }: { open: boolean;
           <Field label="Scope" hint="Optional. Blank for everywhere.">{(id, d) => <TextInput id={id} aria-describedby={d} value={scope} onChange={(e) => setScope(e.target.value)} />}</Field>
           <div className="adm-opts">
             <Field label="From" required>{(id) => <TextInput id={id} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />}</Field>
-            <Field label="Until" hint="Blank for no end date.">{(id, d) => <TextInput id={id} aria-describedby={d} type="date" value={to} onChange={(e) => setTo(e.target.value)} />}</Field>
+            <Field label="Until" hint="Blank for no end date." error={to && from && to < from ? "The end date is before the start date." : undefined}>
+              {(id, d) => <TextInput id={id} aria-describedby={d} type="date" min={from || undefined} value={to} onChange={(e) => setTo(e.target.value)} />}
+            </Field>
           </div>
         </div>
       }
@@ -304,7 +306,9 @@ function DelegateDialog({ open, onClose, people, onDone }: { open: boolean; onCl
           <Field label="Role">{(id) => <Select id={id} value={role} onChange={(e) => setRole(e.target.value as RoleType)} options={roleOptions} />}</Field>
           <div className="adm-opts">
             <Field label="From" required>{(id) => <TextInput id={id} type="date" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
-            <Field label="Until" required>{(id) => <TextInput id={id} type="date" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
+            <Field label="Until" required error={end && start && end < start ? "The end date is before the start date." : undefined}>
+              {(id) => <TextInput id={id} type="date" min={start || undefined} value={end} onChange={(e) => setEnd(e.target.value)} />}
+            </Field>
           </div>
         </div>
       }
