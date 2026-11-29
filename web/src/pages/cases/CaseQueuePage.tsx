@@ -24,7 +24,7 @@ const STATE: Record<QueueState, { label: string; tone: Tone }> = {
   ready: { label: "Ready to promote", tone: "pass" },
   awaiting: { label: "To be signed", tone: "look" },
   on_hold: { label: "Decision on hold", tone: "held" },
-  unknown: { label: "Unknown record outcome", tone: "look" },
+  unknown: { label: "Record unknown", tone: "look" },
   rejected: { label: "Record rejected", tone: "held" },
   recording: { label: "Recording", tone: "accent" },
   recorded: { label: "Licensed", tone: "pass" },
