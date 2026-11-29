@@ -40,10 +40,10 @@ const STAGES: Stage[] = [
   { state: "recorded", label: "Licensed", said: "licensed" },
 ];
 
-/** Branches off the main path. Held and waiting always show; the rest only when a case is there. */
+/** Branches off the main path. Each shows only when a case is there (or it is the filter in use): a 0 reads as a problem. */
 const SIDE: { state: JourneyState; label: string; always?: boolean }[] = [
-  { state: "held", label: "Held", always: true },
-  { state: "company", label: "Waiting for the company", always: true },
+  { state: "held", label: "Held" },
+  { state: "company", label: "Waiting for the company" },
   { state: "recording", label: "Being entered in the register" },
   { state: "on_hold", label: "Decision on hold" },
   { state: "unknown", label: "Register outcome unknown" },

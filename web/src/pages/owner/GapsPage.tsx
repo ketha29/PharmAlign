@@ -120,7 +120,9 @@ export default function GapsPage() {
           <div className="card gp-signals">
             {signals.data.map((s) => (
               <div key={s.id} className={`gp-signal ${s.count >= 3 ? "hot" : ""}`}>
-                <span className="serif">{s.count}</span>
+                <span className="gp-signal-n">
+                  <span className="serif">{s.count}</span> <span className="sub">{s.count === 1 ? "time" : "times"}</span>
+                </span>
                 <span className="gp-signal-text clamp2" title={s.detail}>{s.detail}</span>
                 <span className="gp-signal-kind truncate">{coveredBy.get(s.id) ? "Grouped into a candidate" : SIGNAL_LABEL[s.kind]}</span>
               </div>
@@ -158,9 +160,9 @@ export default function GapsPage() {
           <div className="gp-list">
             {candidates.map((g) => (
               <article key={g.id} className="card gp-cand">
-                <span className="gp-badge" aria-label={`${g.signal_ids.length} signals`}>
+                <span className="gp-badge" aria-label={`${g.signal_ids.length} ${g.signal_ids.length === 1 ? "signal" : "signals"}`}>
                   <span className="serif">{g.signal_ids.length}</span>
-                  <span aria-hidden="true">SIGNALS</span>
+                  <span aria-hidden="true">{g.signal_ids.length === 1 ? "SIGNAL" : "SIGNALS"}</span>
                 </span>
                 <span className="gp-cand-main">
                   <span className="gp-cand-title" title={g.title}>{g.title}</span>

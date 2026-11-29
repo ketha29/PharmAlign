@@ -134,6 +134,7 @@ function Superseded({ caseId }: { caseId: string }) {
   const [show, setShow] = useState(false);
   const old = useApi(() => api.listCaseChecks(caseId, { history: "superseded" }), [caseId]);
   const items = old.data?.items ?? [];
+  if (!items.length) return null;
   return (
     <div className="checks-superseded">
       <Checkbox
@@ -230,7 +231,7 @@ export default function CaseChecksPage() {
           <div className="card stats checks-stats">
             {tiles.map((t) => (
               <div className="stat" key={t.label}>
-                <span className="stat-value" style={{ color: t.color }}>
+                <span className="stat-value" style={{ color: t.value ? t.color : "var(--ink-4)" }}>
                   {t.value}
                 </span>
                 <span className="stat-label">{t.label}</span>

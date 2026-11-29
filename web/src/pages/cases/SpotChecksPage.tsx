@@ -239,7 +239,7 @@ export default function SpotChecksPage() {
           <div className="sp-head">
             <h2>Done</h2>
             {/* TODO(api): "N this week" needs a completion time on SpotCheck — see docs/implementation/BACKEND_GAPS.md */}
-            <span className="sub">{done.length} in all</span>
+            <span className="sub">{done.length} completed</span>
           </div>
           <section className="card sp-done" aria-label="Completed spot checks">
             <div className="tbl" style={{ ["--tbl-cols" as string]: DONE_COLS }}>
