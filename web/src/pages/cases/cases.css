@@ -1009,6 +1009,15 @@
 .checks-empty {
   padding: var(--sp-6);
   color: var(--ink-3);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+.checks-empty p {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--ink-2);
 }
 .checks-groups {
   display: flex;

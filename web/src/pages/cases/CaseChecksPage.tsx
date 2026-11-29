@@ -12,6 +12,7 @@ import { formatDateTime, formatRelative } from "../../lib/format";
 import { CHECK_STATUS_LABEL } from "../../lib/labels";
 import { METHOD } from "./shared";
 import { actsAs } from "../../lib/roles";
+import { StartChecksButton, WAITING_FOR_CHECKS } from "./StartChecks";
 
 const CLEAR = new Set(["pass", "confirmed", "waived"]);
 const PASSED = new Set(["pass", "confirmed"]);
@@ -225,7 +226,16 @@ export default function CaseChecksPage() {
   return (
     <div className="checks-page">
       {items.length === 0 ? (
-        <section className="card checks-empty">No checks have run on this case yet.</section>
+        <section className="card checks-empty">
+          {detail.data && WAITING_FOR_CHECKS.has(detail.data.status) ? (
+            <>
+              <p>This case was received and its checks have not started. The AI reads the files and checks them against the law, then a person reviews each finding.</p>
+              <StartChecksButton caseId={caseId} status={detail.data.status} onStarted={() => { detail.reload(); checks.reload(); }} />
+            </>
+          ) : (
+            "No checks have run on this case yet."
+          )}
+        </section>
       ) : (
         <>
           <div className="card stats checks-stats">

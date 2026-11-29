@@ -9,6 +9,7 @@ import { useApi } from "../../hooks/useApi";
 import { formatRelative } from "../../lib/format";
 import { humanize } from "../../lib/labels";
 import { actsAs } from "../../lib/roles";
+import { StartChecksButton } from "./StartChecks";
 
 const PROMOTABLE = new Set(["in_review", "held", "with_company", "in_pipeline"]);
 
@@ -90,6 +91,7 @@ export default function CaseLayout() {
             <Button icon="message" onClick={() => assistant.setOpen(true)}>
               Ask about this case
             </Button>
+            <StartChecksButton caseId={d.id} status={d.status} onStarted={c.reload} />
             {d.decision_id ? (
               <ButtonLink to={`/cases/decisions/${d.decision_id}`} icon="stamp">
                 Decision
