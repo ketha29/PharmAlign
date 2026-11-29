@@ -30,9 +30,25 @@ function NavBadge({ kind }: { kind: NonNullable<NavItem["badge"]> }) {
   );
 }
 
+/** Pages with no nav item of their own that belong to one: a cited source opens from the library. */
+const BELONGS_TO: [prefix: string, to: string][] = [["/knowledge/", "/admin/library"]];
+
+/** The nav item for a path: the one whose address is the longest prefix of it, so a case page lights "Cases" while
+ *  /cases/decisions still lights "Decisions". */
+export function activeNavItem(pathname: string, items: string[]): string | null {
+  const path = BELONGS_TO.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? pathname;
+  let best: string | null = null;
+  for (const to of items) {
+    if ((path === to || path.startsWith(`${to}/`)) && (!best || to.length > best.length)) best = to;
+  }
+  return best;
+}
+
 function SideNav({ open, onNavigate, libraryAnchor }: { open: boolean; onNavigate: (to: string) => void; libraryAnchor?: RefCallback<HTMLAnchorElement> }) {
   const { view } = useSession();
   const sections = view ? NAVIGATION[view] : [];
+  const { pathname } = useLocation();
+  const active = activeNavItem(pathname, sections.flatMap((s) => s.items.map((it) => it.to)));
   const dense = sections.some((s) => s.dense);
   return (
     <nav className={`sidenav ${dense ? "sidenav-dense" : ""} ${open ? "sidenav-open" : ""}`} aria-label="Main">
@@ -42,8 +58,9 @@ function SideNav({ open, onNavigate, libraryAnchor }: { open: boolean; onNavigat
           <ul>
             {s.items.map((it) => (
               <li key={it.to}>
-                <NavLink to={it.to} end={it.end} ref={it.to === LIBRARY_PATH ? libraryAnchor : undefined} title={it.label}
-                  className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`} onClick={() => onNavigate(it.to)}>
+                <NavLink to={it.to} ref={it.to === LIBRARY_PATH ? libraryAnchor : undefined} title={it.label}
+                  aria-current={active === it.to ? "page" : undefined}
+                  className={() => `nav-link ${active === it.to ? "nav-link-active" : ""}`} onClick={() => onNavigate(it.to)}>
                   <Icon name={it.icon} size={18} />
                   <span className="nav-link-label truncate">{it.label}</span>
                   {it.badge ? <NavBadge kind={it.badge} /> : null}
