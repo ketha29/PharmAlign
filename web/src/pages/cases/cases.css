@@ -1627,3 +1627,76 @@ mark.hl.check-swatch {
     padding: 28px;
   }
 }
+
+/* ---------------------------------------------------------------- What still blocks a case */
+.blk {
+  border: 1px solid var(--held-line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.blk-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--held-soft);
+  color: var(--held-ink);
+  font-size: 14px;
+}
+.blk-list,
+.blk-sub {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.blk-item {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--held-ink);
+}
+.blk-item:first-child {
+  border-top: 0;
+}
+.blk-item > .icon {
+  margin-top: 3px;
+}
+.blk-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.blk-title {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+a.blk-title:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
+.blk-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.blk-sub a,
+.blk-sub li {
+  color: var(--ink-2);
+}
+.blk-sub a:hover {
+  color: var(--accent-ink);
+}
+.blk-clear {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--pass-ink);
+  font-size: 14px;
+}

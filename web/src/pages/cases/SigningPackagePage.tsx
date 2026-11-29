@@ -12,6 +12,7 @@ import type {
   SigningPackage,
 } from "../../api/types";
 import "./signing.css";
+import { Blockers } from "./Blockers";
 import { useSession } from "../../app/session";
 import {
   Button,
@@ -759,11 +760,11 @@ export default function SigningPackagePage() {
           </section>
 
           <Panel title="Guards when you opened this">
-            <GuardList
-              guards={pkg.guards}
-              onlyFailed={failedGuards.length > 0}
-              checkHref={(id) => `/cases/${caseId}/checks/${id}`}
-            />
+            {failedGuards.length ? (
+              <Blockers guards={pkg.guards} caseId={caseId} />
+            ) : (
+              <GuardList guards={pkg.guards} checkHref={(id) => `/cases/${caseId}/checks/${id}`} />
+            )}
           </Panel>
         </article>
       </div>

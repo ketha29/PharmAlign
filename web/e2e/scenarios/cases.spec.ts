@@ -49,9 +49,9 @@ test.describe("promotion", () => {
     await main(page).getByRole("button", { name: "Try to promote" }).click();
     await expect(main(page).getByText(/Promotion refused|refused/i).first()).toBeVisible();
     await expect(main(page).getByText(/\d guards? failed/).first()).toBeVisible();
-    await expect(main(page).getByText("Blocking checks clear").first()).toBeVisible();
-    await expect(main(page).getByText("No open review comments").first()).toBeVisible();
-    await expect(main(page).getByText("No open company questions").first()).toBeVisible();
+    await expect(main(page).getByText("A blocking check still needs a person").first()).toBeVisible();
+    await expect(main(page).getByText("A review thread is still open").first()).toBeVisible();
+    await expect(main(page).getByText("A question to the company is still open").first()).toBeVisible();
     await expect(main(page).getByText("Promoted. Waiting for a Decision Maker")).toHaveCount(0);
   });
 });

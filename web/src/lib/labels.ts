@@ -108,6 +108,31 @@ export const GUARD_LABEL: Record<string, string> = {
   readiness_passed: "Readiness checks pass",
 };
 
+/** A failed rule said as the problem, not as the rule. "Blocking checks clear" reads as good news on its own. */
+export const GUARD_FAILED: Record<string, string> = {
+  case_ready_for_promotion: "The case is not in review",
+  blocking_checks_clear: "A blocking check still needs a person",
+  current_recommendation: "The AI's recommendation is out of date",
+  check_results_present: "The checks have not all finished",
+  clear_on_current_evidence: "A check was cleared on evidence that has since changed",
+  no_open_threads: "A review thread is still open",
+  no_open_comments: "A review comment is still open",
+  no_open_questions: "A question to the company is still open",
+  fingerprint_matches: "Something changed since you opened it",
+  case_promoted: "A case officer has not promoted the case",
+  signer_did_not_assess: "You assessed this case, so someone else must sign it",
+  signer_did_not_promote: "You promoted this case, so someone else must sign it",
+  no_declared_conflict: "You declared a conflict of interest on this case",
+  foreign_sources_fresh: "A foreign source could not be read just now",
+  foreign_status_current: "The foreign status is out of date",
+  recommendation_version_current: "A newer recommendation exists",
+  case_not_frozen: "The case is frozen",
+  no_dead_runs: "An agent run was lost and must be re-run",
+  has_held_check: "No check is held",
+  reason_given: "A reason is needed",
+  decision_on_hold: "The decision is not on hold",
+};
+
 /** Turns a slug into words: `hold_ask_company` -> `Hold ask company`. */
 export function humanize(slug: string | null | undefined): string {
   if (!slug) return "";

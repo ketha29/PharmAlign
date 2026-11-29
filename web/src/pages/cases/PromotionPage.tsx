@@ -4,12 +4,13 @@
 // sticky Promote card. A 409 with a stale fingerprint is shown, never retried silently.
 // TODO(api): the open-question guard carries its count only inside the detail text — see docs/implementation/BACKEND_GAPS.md.
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { api } from "../../api";
 import { useSession } from "../../app/session";
 import { Button, ButtonLink, Callout, ErrorState, Field, FingerprintNote, Icon, PageHeader, Pill, SkeletonLines, TextArea, useToast } from "../../components";
 import { useApi } from "../../hooks/useApi";
 import { GUARD_LABEL, humanize, RECOMMENDATION_LABEL } from "../../lib/labels";
+import { Blockers } from "./Blockers";
 import { RECOMMENDATION_TONE, Refusal, useNames } from "./shared";
 import "./promote.css";
 
@@ -118,40 +119,10 @@ export default function PromotionPage() {
               </div>
             </div>
             {failed.length ? (
-              <>
-                <div className="pr-th">Still blocking · {failed.length}</div>
-                <div>
-                  {failed.map((g, i) => {
-                    const inner = (
-                      <>
-                        <span className="ic">
-                          <Icon name="x" size={13} label="Failed" />
-                        </span>
-                        <span className="pr-row-text">
-                          <span className="pr-row-name truncate" title={guardName(g)}>
-                            {guardName(g)}
-                          </span>
-                          {g.detail ? (
-                            <span className="pr-row-detail sub clamp2" title={g.detail}>
-                              {g.detail}
-                            </span>
-                          ) : null}
-                        </span>
-                        {g.check_id ? <Icon name="chevron-right" size={16} className="pr-chev" /> : <span />}
-                      </>
-                    );
-                    return g.check_id ? (
-                      <Link key={`${g.guard}-${g.check_id}-${i}`} to={href(g.check_id)} className="pr-row">
-                        {inner}
-                      </Link>
-                    ) : (
-                      <div key={`${g.guard}-${i}`} className="pr-row">
-                        {inner}
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
+              <div className="pr-blockers">
+                <div className="pr-th">What still blocks promotion</div>
+                <Blockers guards={p.guards} caseId={caseId} />
+              </div>
             ) : null}
             {passing.length ? (
               <div className="pr-passing">

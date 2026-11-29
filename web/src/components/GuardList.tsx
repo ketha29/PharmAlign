@@ -4,7 +4,7 @@
 // Each guard links to its check when it carries a check id and `checkHref` is given.
 import { Link } from "react-router-dom";
 import type { GuardResult } from "../api/types";
-import { GUARD_LABEL, humanize } from "../lib/labels";
+import { GUARD_FAILED, GUARD_LABEL, humanize } from "../lib/labels";
 import { Icon } from "./Icon";
 
 export interface GuardListProps {
@@ -30,7 +30,7 @@ export function GuardList({ guards, title, checkHref, onlyFailed }: GuardListPro
           <li key={`${g.guard}-${g.check_id ?? i}`} className={g.passed ? "guard-pass" : "guard-fail"}>
             <Icon name={g.passed ? "check" : "x"} label={g.passed ? "Passed" : "Failed"} />
             <div>
-              <div className="guard-name">{GUARD_LABEL[g.guard] ?? humanize(g.guard)}</div>
+              <div className="guard-name">{(!g.passed && GUARD_FAILED[g.guard]) || GUARD_LABEL[g.guard] || humanize(g.guard)}</div>
               {g.detail ? (
                 <div className="guard-detail">
                   {g.detail}

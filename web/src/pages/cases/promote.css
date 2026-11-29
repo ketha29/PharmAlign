@@ -174,3 +174,6 @@ a.pr-row:hover {
   margin: -6px 0 0;
   text-align: center;
 }
+.pr-blockers .blk {
+  margin: 0 var(--sp-6) var(--sp-4);
+}

@@ -6,12 +6,13 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../../api";
 import type { CheckResult, ConflictView, DossierDocument, FactValue, RecommendationVersion } from "../../api/types";
 import { useSession } from "../../app/session";
-import { Callout, EmptyState, ErrorState, GuardList, Icon, KeyValue, Panel, Pill, SkeletonBlock, SkeletonLines, StatusPill, Table, checkTone } from "../../components";
+import { Callout, EmptyState, ErrorState, Icon, KeyValue, Panel, Pill, SkeletonBlock, SkeletonLines, StatusPill, Table, checkTone } from "../../components";
 import { useApi } from "../../hooks/useApi";
 import { formatDate, formatDateTime, formatRelative, shortFingerprint } from "../../lib/format";
 import { CHECK_STATUS_LABEL, factLabel, humanize, RECOMMENDATION_LABEL } from "../../lib/labels";
 import { describeSource, evidenceHref, parseAnchor, RECOMMENDATION_TONE, useCaseDocs, useNames } from "./shared";
 import { actsAs } from "../../lib/roles";
+import { Blockers } from "./Blockers";
 
 function Recommendation({ rec, checks, caseId }: { rec: RecommendationVersion; checks: CheckResult[]; caseId: string }) {
   const byResult = new Map(checks.map((c) => [c.id, c]));
@@ -377,7 +378,7 @@ function PromotionRail({ caseId, checks, status }: { caseId: string; checks: Che
       {g && !g.can_promote ? (
         <details className="ov-guards">
           <summary>What blocks promotion</summary>
-          <GuardList guards={g.guards} onlyFailed title={`${total - passed} still block promotion`} checkHref={(id) => `/cases/${caseId}/checks/${id}`} />
+          <Blockers guards={g.guards} caseId={caseId} />
         </details>
       ) : null}
       {officer ? (
