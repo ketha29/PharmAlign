@@ -225,7 +225,10 @@ function FocusCard({ row, focus, loading }: { row: Row; focus: Focus | undefined
                 The AI recommends <span className="queue-strong">{focus.rec.toLowerCase()}</span>.{" "}
               </>
             ) : null}
-            {open.length ? `${open.length} blocking ${open.length === 1 ? "check is" : "checks are"} still open.` : "No blocking checks are open."}
+            {/* The server's count, so it agrees with the queue row and the Checks tab. */}
+            {row.blocking_checks_open
+              ? `${row.blocking_checks_open} blocking ${row.blocking_checks_open === 1 ? "check is" : "checks are"} still open.`
+              : "No blocking checks are open."}
           </p>
         ) : (
           <div className="queue-focus-skel">

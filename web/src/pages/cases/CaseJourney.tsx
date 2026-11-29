@@ -67,7 +67,7 @@ export function CaseJourney({ cases, active, onPick }: Props) {
     <section className="queue-section" aria-labelledby="queue-pipe" ref={tour?.journey} tabIndex={-1}>
       <div className="queue-section-head">
         <h2 id="queue-pipe">Where every application is</h2>
-        <span className="sub">{inProgress === null ? "Counting cases" : `${inProgress} ${inProgress === 1 ? "case" : "cases"} in progress`}</span>
+        <span className="sub">{inProgress === null || !cases ? "Counting cases" : `${cases.length} ${cases.length === 1 ? "case" : "cases"}, ${inProgress} still in progress`}</span>
       </div>
       <div className="card queue-strip">
         {STAGES.map((s) => {

@@ -203,7 +203,7 @@ function RecommendationCard({ recs, checks, caseId }: { recs: RecommendationVers
         {current.items_to_confirm.length ? (
           current.items_to_confirm.map((id) => <IssueRow key={id} id={id} check={byResult.get(id)} caseId={caseId} />)
         ) : (
-          <p className="ov-empty">Nothing is waiting for you to confirm.</p>
+          <p className="ov-empty">The recommendation lists nothing for a person to confirm. Open checks are on the Checks tab.</p>
         )}
       </div>
       {history && earlier.length ? (
